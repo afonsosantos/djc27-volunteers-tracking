@@ -6,6 +6,7 @@ Wants=network-online.target
 [Service]
 User=dashboard
 WorkingDirectory=/opt/djc27
+Environment=HOME=/var/lib/djc27
 Environment=HOST=0.0.0.0
 Environment=PORT=80
 Environment=DATA_DIR=/var/lib/djc27/data

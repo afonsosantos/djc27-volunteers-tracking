@@ -16,7 +16,7 @@ git reset --quiet --hard origin/main
 install -m 644 deploy/djc27-dashboard.service deploy/djc27-deploy.service deploy/djc27-deploy.timer /etc/systemd/system/
 systemctl daemon-reload
 
-runuser -u dashboard -- env \
+runuser -u dashboard -- env HOME=/var/lib/djc27 \
   UV_PROJECT_ENVIRONMENT=/var/lib/djc27/venv UV_CACHE_DIR=/var/lib/djc27/uv-cache UV_PYTHON_INSTALL_DIR=/var/lib/djc27/python \
   /usr/local/bin/uv sync --frozen --no-dev --quiet
 
