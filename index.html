@@ -361,8 +361,17 @@ const el = (tag, attrs = {}, ...kids) => {
     else if (v !== false && v != null) n.setAttribute(k, v === true ? "" : v);
   }
   for (const k of kids.flat()) if (k != null && k !== false) n.append(k.nodeType ? k : String(k));
+  if (FIELD_TAGS.has(tag)) noAutofill(n);
   return n;
 };
+// Keep password managers (Bitwarden) and browser autofill out of the dashboard's fields.
+// The datalist on "Add person…" still works: autocomplete="off" doesn't turn off <datalist>.
+const FIELD_TAGS = new Set(["input", "textarea", "select"]);
+function noAutofill(n) {
+  n.setAttribute("data-bwignore", "true");
+  if (!n.hasAttribute("autocomplete")) n.setAttribute("autocomplete", "off");
+}
+document.querySelectorAll("input, textarea, select").forEach(noAutofill);
 const norm = (s) => (s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
 
 let TEAMS = [], TEAM = {}, EMAILS = { threads: [] }, CFG = {}, SHEET = [], OVR = { add: [], remove: [], role: {} };
@@ -910,7 +919,9 @@ function render() {
   const seated = seatedIds();
   const pool = [...people.values()].filter(p => p.rows && !seated.has(p.id));
   const openLeads = TEAMS.filter(t => t.leadSeat !== false && !seatsOf(t.id).some(m => m.role === "lead"));
-  const awaiting = EMAILS.threads.filter(t => t.status === "awaiting-reply");
+  // a thread stops counting once its reply has gone out, even before emails.json is updated
+  const awaiting = EMAILS.threads.filter(t => t.status === "awaiting-reply"
+    && !["sent", "confirmed", "declined"].includes((REPLIES[(t.email || "").toLowerCase()] || {}).status));
   const volunteersSeated = [...seated].filter(id => people.get(id) && people.get(id).rows).length;
 
   $("#summary").replaceChildren(
@@ -1040,7 +1051,7 @@ function computeFlags(pool, openLeads) {
   for (const t of openLeads) out.push({ level: "crit", text: `${t.name} has no lead.` });
   for (const t of EMAILS.threads.filter(t => t.status === "awaiting-reply")) {
     const r = REPLIES[(t.email || "").toLowerCase()];
-    if (r && r.status === "sent") continue;
+    if (r && ["sent", "confirmed", "declined"].includes(r.status)) continue;
     out.push({ level: "warn", text: r && r.status === "drafted" ? `Reply to ${t.person} is in your Gmail drafts, ready to send.` : `Reply to ${t.person}: ${t.action}` });
   }
   // seated but not on website credits
@@ -1049,9 +1060,10 @@ function computeFlags(pool, openLeads) {
   for (const m of notCredited) (byTeam[m.team] ||= []).push(people.get(m.id).name);
   for (const [team, names] of Object.entries(byTeam))
     out.push({ level: "info", text: `Not on the website credits for ${TEAM[team].name} yet: ${names.sort().join(", ")}.` });
-  // website programme members missing from Program Team tab
+  // website programme members who applied through the form but are missing from the Program Team tab
+  // (people invited directly, who never filled in the form, aren't expected on the tab)
   const tab = new Set((CFG.programTeamTab || []).map(e => e.toLowerCase()));
-  const missing = seatsOf("programme").filter(m => m.sources.has("website") && m.role !== "lead" && !tab.has(m.id)).map(m => people.get(m.id).name);
+  const missing = seatsOf("programme").filter(m => m.sources.has("website") && m.role !== "lead" && !tab.has(m.id) && people.get(m.id).rows).map(m => people.get(m.id).name);
   if (missing.length) out.push({ level: "info", text: `On the website Programme list but not on the Program Team tab: ${missing.join(", ")}.` });
   // duplicates
   const dups = [...people.values()].filter(p => p.rows > 1);
