@@ -1,0 +1,102 @@
+"""The API and the static page.
+
+    GET  /api/data             everything the page needs, in one request
+    PUT  /api/stores/{name}    save overrides, replies or group (checked against models.py)
+    PUT  /api/sheet            import a CSV export of the form (replaces data/sheet.csv)
+    POST /api/sync-sheet       pull the sheet through the Apps Script
+"""
+
+import json
+
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import ValidationError
+
+from dashboard import storage
+from dashboard.config import settings
+from dashboard.models import STORES
+from dashboard.sheets import SyncError, sync_from_sheets
+
+MAX_BODY = 2 * 1024 * 1024
+
+app = FastAPI(title="DjangoCon Europe 2027 volunteer seats", docs_url="/api/docs", redoc_url=None)
+
+
+@app.middleware("http")
+async def no_cache(request: Request, call_next):
+    # The data changes underneath the page (Claude edits data/ directly), so never serve a stale copy.
+    response = await call_next(request)
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+@app.get("/api/data")
+def get_data() -> dict:
+    teams = storage.read_json("teams.json")
+    if teams is None:
+        raise HTTPException(500, "data/teams.json is missing.")
+    return {
+        "teams": teams,
+        "emails": storage.read_json("emails.json", {"threads": []}),
+        "event": storage.read_json("event.json", {}),
+        "sheet": storage.parse_sheet(storage.read_text("sheet.csv")),
+        "overrides": storage.read_json("overrides.json", {}),
+        "replies": storage.read_json("replies.json", {}),
+        "group": storage.read_json("group.json", {}),
+    }
+
+
+async def _body(request: Request) -> bytes:
+    body = await request.body()
+    if len(body) > MAX_BODY:
+        raise HTTPException(413, "That's too large to save.")
+    return body
+
+
+@app.put("/api/stores/{name}")
+async def put_store(name: str, request: Request) -> dict:
+    model = STORES.get(name)
+    if model is None:
+        raise HTTPException(404, f"No store called {name!r}.")
+    try:
+        data = json.loads(await _body(request))
+        model.model_validate(data)
+    except json.JSONDecodeError as exc:
+        raise HTTPException(400, f"Not saved: that isn't JSON ({exc}).") from exc
+    except ValidationError as exc:
+        first = exc.errors()[0]
+        where = ".".join(str(p) for p in first["loc"])
+        raise HTTPException(400, f"Not saved: {where}: {first['msg']}") from exc
+    # Write what the page sent, as sent: validating only checks it, so key order (and git diffs) stay stable.
+    storage.write_json(name + ".json", data)
+    return {"ok": True}
+
+
+@app.put("/api/sheet")
+async def put_sheet(request: Request) -> dict:
+    try:
+        text = (await _body(request)).decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise HTTPException(400, "That file isn't UTF-8 text.") from exc
+    if not storage.is_form_export(text):
+        raise HTTPException(400, "That file doesn't look like the volunteer form export (first column should be Timestamp).")
+    storage.write_text("sheet.csv", text)
+    return {"ok": True, "rows": len(storage.parse_sheet(text))}
+
+
+@app.post("/api/sync-sheet")
+def post_sync_sheet() -> dict:
+    try:
+        return sync_from_sheets()
+    except SyncError as exc:
+        raise HTTPException(400, str(exc)) from exc
+
+
+@app.exception_handler(HTTPException)
+async def http_error(request: Request, exc: HTTPException):
+    # The page shows `error` as-is.
+    return JSONResponse({"error": exc.detail}, status_code=exc.status_code)
+
+
+app.mount("/", StaticFiles(directory=settings.static_dir, html=True), name="static")

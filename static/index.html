@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DjangoCon Europe 2027 Seats</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/app.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<!--
+  Every field carries the "ignore me" markers of the common password managers (Bitwarden: data-bwignore,
+  1Password: data-1p-ignore, LastPass: data-lpignore, Dashlane: data-form-type) in the HTML itself, so they
+  are there before an extension scans the page. Fields made later in JS get the same markers from dom.js.
+-->
+<div class="wrap">
+  <header>
+    <div>
+      <picture>
+        <source srcset="assets/logo-dark-bg.svg" media="(prefers-color-scheme: dark)">
+        <img class="logo" src="assets/logo-light-bg.svg" alt="DjangoCon Europe 2027" width="160" height="40">
+      </picture>
+      <h1>Volunteer seats</h1>
+      <div class="muted" id="sources"></div>
+    </div>
+    <div class="actions">
+      <span class="savestate" id="savestate"></span>
+      <button class="btn primary" id="sync">Update from Google Sheets</button>
+      <label class="btn" for="csvfile">Import CSV</label>
+      <input type="file" id="csvfile" accept=".csv,text/csv" hidden autocomplete="off" data-bwignore="true" data-1p-ignore data-lpignore="true" data-form-type="other">
+      <button class="btn" id="reload">Reload data</button>
+    </div>
+  </header>
+
+  <nav class="tabs" aria-label="Views">
+    <a href="#seats" data-view="seats">Seats</a>
+    <a href="#autopilot" data-view="autopilot">Autopilot <span class="badge" id="badge-autopilot" hidden></span></a>
+    <a href="#share" data-view="share">Share</a>
+    <a href="#replies" data-view="replies">Replies <span class="badge" id="badge-replies" hidden></span></a>
+    <a href="#group" data-view="group">Group email</a>
+  </nav>
+
+  <div id="banner"></div>
+
+  <!-- Seats -->
+  <div id="view-seats">
+    <section class="summary" id="summary"></section>
+    <div class="layout">
+      <main>
+        <div class="legend">
+          <span><i class="src website"></i> On website credits</span>
+          <span><i class="src tab"></i> Program Team tab</span>
+          <span><i class="src sheet"></i> Sheet "Selected"</span>
+          <span><i class="src manual"></i> Placed here</span>
+          <span>Drag an applicant or a chip onto a team to add them there too. One person can be in several teams, and lead more than one.</span>
+        </div>
+        <section class="board" id="board"></section>
+      </main>
+      <aside>
+        <section class="panel">
+          <div class="eyebrow">Inbox · from Miguel</div>
+          <div id="mails"></div>
+        </section>
+        <section class="panel">
+          <div class="eyebrow">Needs attention</div>
+          <div class="flags" id="flags"></div>
+        </section>
+      </aside>
+    </div>
+
+    <section class="pool">
+      <div class="pool-head">
+        <div>
+          <h2>Applicants without a seat</h2>
+          <div class="muted" id="poolcount"></div>
+        </div>
+        <div class="filters">
+          <input id="q" type="search" placeholder="Search name or email" aria-label="Search applicants" autocomplete="off" data-bwignore="true" data-1p-ignore data-lpignore="true" data-form-type="other">
+          <select id="teamfilter" aria-label="Preferred team" autocomplete="off" data-bwignore="true" data-1p-ignore data-lpignore="true" data-form-type="other"><option value="">All preferred teams</option></select>
+        </div>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Name</th><th>Wants</th><th>Applied</th><th>Why</th><th>Assign</th></tr></thead>
+        <tbody id="pool"></tbody>
+      </table></div>
+    </section>
+  </div>
+
+  <!-- Autopilot -->
+  <section id="view-autopilot" hidden>
+    <div class="note" id="apnote"></div>
+    <div class="ap-grid">
+      <section class="panel">
+        <div class="eyebrow">What the Selected column tells us</div>
+        <div class="muted" id="aplearn-sub"></div>
+        <div id="aplearn"></div>
+      </section>
+      <section class="panel">
+        <div class="eyebrow">Team sizes to fill toward</div>
+        <div class="muted">Change a number and the plan updates. Only teams with a size are auto-filled.</div>
+        <div id="aptargets" class="targets"></div>
+      </section>
+    </div>
+    <div class="toolbar" style="margin-top:18px">
+      <h2 style="margin-right:auto">Suggested distribution</h2>
+      <button class="btn primary" id="apapplyall">Apply the whole plan</button>
+    </div>
+    <div class="board" id="applan"></div>
+    <h2 style="margin:24px 0 4px">Waitlist</h2>
+    <div class="muted" style="margin-bottom:12px">People who didn't fit any team's size, ranked by score for the team they asked for.</div>
+    <div class="board" id="apwait"></div>
+  </section>
+
+  <!-- Share -->
+  <section id="view-share" hidden>
+    <div class="toolbar">
+      <label><input type="checkbox" id="sh-core" autocomplete="off" data-bwignore="true" data-1p-ignore data-lpignore="true" data-form-type="other"> Include Core</label>
+      <label><input type="checkbox" id="sh-conf" checked autocomplete="off" data-bwignore="true" data-1p-ignore data-lpignore="true" data-form-type="other"> Show ✓ for confirmed</label>
+      <label><input type="checkbox" id="sh-email" autocomplete="off" data-bwignore="true" data-1p-ignore data-lpignore="true" data-form-type="other"> Show emails</label>
+      <span style="margin-left:auto" class="savestate" id="sh-state"></span>
+      <button class="btn" id="sh-copy">Copy image</button>
+      <button class="btn primary" id="sh-dl">Download PNG</button>
+    </div>
+    <div class="share-wrap"><div id="sharecard" class="sharecard"></div></div>
+  </section>
+
+  <!-- Replies -->
+  <section id="view-replies" hidden>
+    <div class="note" id="replynote"></div>
+    <div class="toolbar">
+      <div class="seg" role="group" aria-label="Show replies">
+        <button data-rshow="open" aria-pressed="true">To do</button>
+        <button data-rshow="all" aria-pressed="false">All</button>
+      </div>
+      <button class="btn primary" id="queueall">Queue all ready drafts</button>
+    </div>
+    <div class="replies" id="replies"></div>
+  </section>
+
+  <!-- Group email -->
+  <section id="view-group" hidden>
+    <div class="note">Write one email to many volunteers, for example general information before the conference. Press <b>Queue Gmail draft</b>, then ask Claude to “create the queued Gmail drafts”. The draft goes to 2027@djangocon.eu with everyone in BCC, so volunteers don't see each other's addresses. People who declined are left out.</div>
+    <div class="group-grid">
+      <div class="reply">
+        <div class="toolbar">
+          <div class="seg" role="group" aria-label="Who gets it">
+            <button data-gaud="all" aria-pressed="true">Members and leads</button>
+            <button data-gaud="members" aria-pressed="false">Members only</button>
+            <button data-gaud="leads" aria-pressed="false">Leads only</button>
+          </div>
+        </div>
+        <div class="eyebrow">Teams</div>
+        <div class="gteams" id="gteams"></div>
+        <label class="eyebrow" for="gsubj">Subject</label>
+        <input id="gsubj" autocomplete="off" data-bwignore="true" data-1p-ignore data-lpignore="true" data-form-type="other">
+        <label class="eyebrow" for="gbody">Email</label>
+        <textarea id="gbody" autocomplete="off" data-bwignore="true" data-1p-ignore data-lpignore="true" data-form-type="other"></textarea>
+        <div class="row">
+          <button class="btn primary" id="gqueue">Queue Gmail draft</button>
+          <button class="btn" id="gcopy">Copy addresses</button>
+          <span class="savestate" id="gstate"></span>
+        </div>
+      </div>
+      <div class="reply">
+        <div class="eyebrow" id="grcount"></div>
+        <div id="grlist" class="grlist"></div>
+        <div class="meta" id="grmissing"></div>
+      </div>
+    </div>
+    <h2 style="margin:24px 0 10px">Sent and queued group emails</h2>
+    <div class="replies" id="ghistory"></div>
+  </section>
+</div>
+<datalist id="all-people"></datalist>
+</body>
+</html>

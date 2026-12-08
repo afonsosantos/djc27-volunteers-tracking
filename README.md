@@ -3,10 +3,10 @@
 A local dashboard for organising DjangoCon Europe 2027 volunteers into teams.
 
 ```sh
-uv run server.py   # http://localhost:8027
+uv run dashboard            # http://localhost:8027
+RELOAD=1 uv run dashboard   # restarts on code changes, for development
+uv run pytest               # tests
 ```
-
-It has no dependencies beyond the Python standard library.
 
 ## Views
 
@@ -16,9 +16,31 @@ It has no dependencies beyond the Python standard library.
 - **Replies**: welcome emails written from each person's seat. Queued emails are turned into Gmail drafts by Claude. This view also tracks who was emailed and who confirmed.
 - **Group email**: one email to members and leads, members only, or leads only, in the teams you pick. It goes to 2027@djangocon.eu with everyone in BCC, and leaves out people who declined. Queued emails are turned into Gmail drafts by Claude.
 
+## Layout
+
+```
+src/dashboard/        FastAPI backend
+  app.py              routes: GET /api/data, PUT /api/stores/{name}, PUT /api/sheet, POST /api/sync-sheet
+  models.py           shapes of the files the page saves; a save that doesn't match is refused
+  storage.py          reading and writing data/ (atomic writes)
+  sheets.py           Google Sheets sync through the Apps Script
+  config.py           paths and settings (PORT, DATA_DIR, RELOAD)
+static/               the page, no build step
+  index.html
+  css/app.css         site palette and fonts (from 2027.djangocon.eu)
+  js/main.js          loads data, tabs, header buttons
+  js/state.js         people and seats built from the data; seat changes
+  js/api.js, dom.js   server calls and DOM helpers
+  js/views/*.js       one module per tab
+data/                 the data (see below)
+tests/                API tests, run on a temporary copy of data/
+```
+
+API docs are at http://localhost:8027/api/docs while it runs.
+
 ## Data
 
-Everything lives in `data/`:
+Everything lives in `data/` as JSON (and the form responses as CSV), so changes show up as readable git diffs and Claude can edit the files directly.
 
 | File | What it holds | Who changes it |
 |---|---|---|
@@ -30,7 +52,7 @@ Everything lives in `data/`:
 | `emails.json` | Organiser email threads to answer | Claude |
 | `event.json` | Email signature | Edited by hand |
 
-This repo contains applicants' personal data, so keep it private.
+This repo contains applicants' personal data, so keep it private. The server only listens on localhost.
 
 ## Google Sheets sync
 
