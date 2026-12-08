@@ -1,12 +1,18 @@
 # DjangoCon Europe 2027 volunteer seats
 
-A local dashboard for organising DjangoCon Europe 2027 volunteers into teams.
+A dashboard for organising DjangoCon Europe 2027 volunteers into teams. It runs on the organiser's LAN server; the data is not in this repo.
 
 ```sh
-uv run dashboard            # http://localhost:8027
+uv run dashboard            # http://localhost:8027, reads ./data unless DATA_DIR is set
 RELOAD=1 uv run dashboard   # restarts on code changes, for development
-uv run pytest               # tests
+uv run pytest               # tests, on fake data in tests/fixtures
 ```
+
+Settings come from environment variables: `HOST` (default 127.0.0.1), `PORT` (default 8027), `DATA_DIR` and `RELOAD`.
+
+## Deployment
+
+The server polls this repo's `main` branch every minute (`deploy/deploy.sh`, run by the systemd timer in `deploy/`). When there is a new commit it checks it out, runs `uv sync` and restarts the service. Nothing has to reach the server from outside, so it can stay on a private network.
 
 ## Views
 
@@ -24,7 +30,7 @@ src/dashboard/        FastAPI backend
   models.py           shapes of the files the page saves; a save that doesn't match is refused
   storage.py          reading and writing data/ (atomic writes)
   sheets.py           Google Sheets sync through the Apps Script
-  config.py           paths and settings (PORT, DATA_DIR, RELOAD)
+  config.py           paths and settings (HOST, PORT, DATA_DIR, RELOAD)
 static/               the page, no build step
   index.html
   css/app.css         site palette and fonts (from 2027.djangocon.eu)
@@ -32,13 +38,13 @@ static/               the page, no build step
   js/state.js         people and seats built from the data; seat changes
   js/api.js, dom.js   server calls and DOM helpers
   js/views/*.js       one module per tab
-data/                 the data (see below)
-tests/                API tests, run on a temporary copy of data/
+deploy/               systemd units and the pull-and-restart script for the server
+tests/                API tests, run on fake data (tests/fixtures)
 ```
 
 ## Data
 
-Everything lives in `data/` as JSON (and the form responses as CSV), so changes show up as readable git diffs and Claude can edit the files directly.
+Everything lives in the data directory (`DATA_DIR`) as JSON, plus the form responses as CSV, so Claude can edit the files directly. It holds applicants' personal data, so it is gitignored and kept only on the server, never committed.
 
 | File | What it holds | Who changes it |
 |---|---|---|
@@ -50,7 +56,7 @@ Everything lives in `data/` as JSON (and the form responses as CSV), so changes 
 | `emails.json` | Organiser email threads to answer | Claude |
 | `event.json` | Email signature | Edited by hand |
 
-This repo contains applicants' personal data, so keep it private. The server only listens on localhost.
+The page has no login. Keep the server on a private network.
 
 ## Google Sheets sync
 

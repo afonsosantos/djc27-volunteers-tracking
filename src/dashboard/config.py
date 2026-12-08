@@ -12,6 +12,8 @@ class Settings:
     data_dir: Path = field(default_factory=lambda: Path(os.environ.get("DATA_DIR", ROOT / "data")))
     static_dir: Path = ROOT / "static"
     env_file: Path = ROOT / ".env"
+    # Local only by default: the data holds applicants' personal details. The LAN server sets HOST=0.0.0.0.
+    host: str = os.environ.get("HOST", "127.0.0.1")
     port: int = int(os.environ.get("PORT", "8027"))
     reload: bool = os.environ.get("RELOAD", "") == "1"
 

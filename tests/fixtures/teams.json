@@ -1,0 +1,49 @@
+{
+  "_note": "Fake teams for the tests. The real data/teams.json lives only on the server.",
+  "snapshot": "2027-01-01",
+  "teams": [
+    {
+      "id": "core",
+      "name": "Core",
+      "blurb": "Organising committee",
+      "applyLabel": null,
+      "leadSeat": false,
+      "credits": [{"name": "Cora Example", "email": "cora@example.com"}]
+    },
+    {
+      "id": "programme",
+      "name": "Programme",
+      "blurb": "Talk selection",
+      "applyLabel": "Program",
+      "target": 4,
+      "credits": [{"name": "Cora Example", "email": "cora@example.com", "role": "lead"}]
+    },
+    {
+      "id": "sponsors",
+      "name": "Sponsors",
+      "blurb": "Company outreach",
+      "applyLabel": "Sponsors",
+      "target": 3,
+      "credits": []
+    },
+    {
+      "id": "communications",
+      "name": "Communications",
+      "blurb": "Announcements",
+      "applyLabel": "Communications",
+      "target": 3,
+      "credits": []
+    },
+    {
+      "id": "coc",
+      "name": "Code of Conduct",
+      "blurb": "Handling reports",
+      "applyLabel": "Code of Conduct",
+      "target": 3,
+      "credits": []
+    }
+  ],
+  "programTeamTab": [],
+  "declinedLead": [],
+  "knownNames": {}
+}

@@ -4,6 +4,9 @@ __pycache__/
 *.tmp
 .DS_Store
 
+# applicants' personal data: lives only on the server (DATA_DIR)
+data/
+
 # secrets: the Apps Script sync key
 .env
 sheets-sync/Code.gs
