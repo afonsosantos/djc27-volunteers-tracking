@@ -61,6 +61,21 @@ def test_group_email_shape(client, data_dir):
     assert client.put("/api/stores/group", json={"emails": [{"id": "g1", "status": "queued"}]}).status_code == 400
 
 
+def test_team_target_is_saved_to_teams_json(client, data_dir):
+    assert client.put("/api/teams/sponsors/target", json={"target": 6}).json() == {"ok": True}
+    teams = json.loads((data_dir / "teams.json").read_text())
+    assert next(t for t in teams["teams"] if t["id"] == "sponsors")["target"] == 6
+    client.put("/api/teams/sponsors/target", json={"target": None})
+    teams = json.loads((data_dir / "teams.json").read_text())
+    assert "target" not in next(t for t in teams["teams"] if t["id"] == "sponsors")
+
+
+def test_team_target_is_checked(client):
+    assert client.put("/api/teams/nope/target", json={"target": 3}).status_code == 404
+    assert client.put("/api/teams/sponsors/target", json={"target": -1}).status_code == 422
+    assert client.put("/api/teams/sponsors/target", json={"target": 500}).status_code == 422
+
+
 def test_csv_import_checks_it_is_the_form(client, data_dir):
     assert client.put("/api/sheet", content="Name,Email\nx,y\n").status_code == 400
     r = client.put("/api/sheet", content="Timestamp,Email\n1/1/2027,z@example.com\n")

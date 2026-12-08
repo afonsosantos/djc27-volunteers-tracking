@@ -27,5 +27,15 @@ export async function saveStore(name, obj) {
   }
 }
 
+/** Set a team's size (target) in data/teams.json. */
+export async function saveTarget(teamId, target) {
+  try {
+    await call("PUT", `api/teams/${encodeURIComponent(teamId)}/target`, JSON.stringify({ target }));
+    status("#savestate", "Saved to data/teams.json");
+  } catch (e) {
+    status("#savestate", "Couldn't save: " + e.message, true);
+  }
+}
+
 export const importSheet = (text) => call("PUT", "api/sheet", text, "text/csv");
 export const syncSheet = () => call("POST", "api/sync-sheet");

@@ -2,6 +2,7 @@
 
     GET  /api/data             everything the page needs, in one request
     PUT  /api/stores/{name}    save overrides, replies or group (checked against models.py)
+    PUT  /api/teams/{id}/target  set a team's size in data/teams.json
     PUT  /api/sheet            import a CSV export of the form (replaces data/sheet.csv)
     POST /api/sync-sheet       pull the sheet through the Apps Script
 """
@@ -11,7 +12,7 @@ import json
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import ValidationError
+from pydantic import BaseModel, Field, ValidationError
 
 from dashboard import storage
 from dashboard.config import settings
@@ -70,6 +71,25 @@ async def put_store(name: str, request: Request) -> dict:
         raise HTTPException(400, f"Not saved: {where}: {first['msg']}") from exc
     # Write what the page sent, as sent: validating only checks it, so key order (and git diffs) stay stable.
     storage.write_json(name + ".json", data)
+    return {"ok": True}
+
+
+class Target(BaseModel):
+    target: int | None = Field(ge=0, le=99)  # None: no size, Autopilot doesn't fill the team
+
+
+@app.put("/api/teams/{team_id}/target")
+def put_team_target(team_id: str, body: Target) -> dict:
+    """Set a team's size (Autopilot's "Team sizes to fill toward"); the only part of teams.json the page changes."""
+    teams = storage.read_json("teams.json")
+    team = next((t for t in teams["teams"] if t["id"] == team_id), None)
+    if team is None:
+        raise HTTPException(404, f"No team called {team_id!r}.")
+    if body.target is None:
+        team.pop("target", None)
+    else:
+        team["target"] = body.target
+    storage.write_json("teams.json", teams)
     return {"ok": True}
 
 

@@ -2,7 +2,8 @@
 // marked in the sheet's Selected column. Nothing changes until Apply is pressed.
 
 import { $, el } from "../dom.js";
-import { S, seatsOf, seatedIds, placeMany } from "../state.js";
+import { S, seatsOf, seatedIds, placeMany, notify } from "../state.js";
+import { saveTarget } from "../api.js";
 
 // Signals read from the "Why should you be chosen?" answers. Their weights are learned below.
 const SIGNALS = [
@@ -14,7 +15,7 @@ const SIGNALS = [
   { key: "flexible", short: "Open to any role", label: "Says they're happy to help in any role", re: /any capacity|all categories|wherever|any (?:role|team)|number of options|different tasks/i },
   { key: "early", short: "Applied early", label: "Applied in the first two weeks", test: (p) => p.ts && firstTs && p.ts - firstTs < 14 * 864e5 },
 ];
-const TARGETS_KEY = "djc27-targets"; // team sizes are a per-browser preference
+const TARGETS_KEY = "djc27-targets"; // where sizes used to be kept per browser; now in teams.json
 const scoreTag = (score) => el("span", { class: "score", title: "Score: the sum of the weights of the signals in their answer" }, score.toFixed(1));
 let firstTs = null, weights = {}, learned = { pos: 0, neg: 0, rows: [] }, targets = {};
 
@@ -38,15 +39,22 @@ function scoreOf(p) {
   return { score: hits.reduce((t, s) => t + weights[s.key], 0), hits: hits.filter((s) => weights[s.key] > 0).sort((x, y) => weights[y.key] - weights[x.key]) };
 }
 
+/** Team sizes come from data/teams.json ("target"), the same numbers the Seats tab's fill bars use. */
 export function loadTargets() {
-  let saved = {};
-  try { saved = JSON.parse(localStorage.getItem(TARGETS_KEY)) || {}; } catch (e) { /* private window */ }
+  // Sizes used to be kept per browser. Move any that differ into teams.json once, then forget them.
+  let old = null;
+  try { old = JSON.parse(localStorage.getItem(TARGETS_KEY)); localStorage.removeItem(TARGETS_KEY); } catch (e) { /* private window */ }
+  for (const [id, v] of Object.entries(old || {})) {
+    if (S.team[id] && Number.isFinite(v) && S.team[id].target !== v) { S.team[id].target = v; saveTarget(id, v); }
+  }
   targets = {};
-  for (const t of S.teams) if (t.target != null) targets[t.id] = Number.isFinite(saved[t.id]) ? saved[t.id] : t.target;
+  for (const t of S.teams) if (t.target != null) targets[t.id] = t.target;
 }
-function saveTarget(id, v) {
+function setTarget(id, v) {
   targets[id] = v;
-  try { const s = JSON.parse(localStorage.getItem(TARGETS_KEY) || "{}"); s[id] = v; localStorage.setItem(TARGETS_KEY, JSON.stringify(s)); } catch (e) { /* private window */ }
+  S.team[id].target = v; // the Seats tab reads this
+  saveTarget(id, v);
+  notify();
 }
 
 function buildPlan() {
@@ -120,7 +128,7 @@ export function render() {
   // team sizes
   $("#aptargets").replaceChildren(...Object.keys(targets).map((id) => {
     const inp = el("input", { type: "number", min: "0", max: "99", id: "target-" + id, value: targets[id], "aria-label": S.team[id].name + " team size",
-      onchange: () => { saveTarget(id, Math.max(0, Math.min(99, parseInt(inp.value, 10) || 0))); render(); } });
+      onchange: () => setTarget(id, Math.max(0, Math.min(99, parseInt(inp.value, 10) || 0))) });
     return el("label", { for: "target-" + id }, el("span", {}, S.team[id].name, el("span", { class: "muted" }, ` (${count(id)} now)`)), inp);
   }));
 
