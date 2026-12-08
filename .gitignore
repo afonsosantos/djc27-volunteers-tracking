@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+*.tmp
+.DS_Store
+
+# secrets: the Apps Script sync key
+.env
+sheets-sync/Code.gs

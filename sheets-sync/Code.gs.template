@@ -1,0 +1,32 @@
+/**
+ * DjangoCon Europe 2027 volunteer sheet -> local dashboard sync.
+ *
+ * Paste into the volunteer sheet (Extensions > Apps Script), then
+ * Deploy > New deployment > Web app, "Execute as: Me", "Who has access: Anyone".
+ * Copy the web app URL into SHEETS_SYNC_URL in the dashboard's .env.
+ *
+ * The URL alone returns nothing: every request must carry the secret key,
+ * which only lives here and in the dashboard's .env. Read-only: it never
+ * changes the sheet.
+ */
+const SECRET = "__SHEETS_SYNC_KEY__";
+
+function doGet(e) {
+  const p = (e && e.parameter) || {};
+  if (p.key !== SECRET) return text_("forbidden");
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(p.sheet || "Form Responses 1");
+  if (!sheet) return text_("no such sheet: " + p.sheet);
+  const csv = sheet.getDataRange().getDisplayValues()
+    .map(row => row.map(csvCell_).join(","))
+    .join("\n");
+  return ContentService.createTextOutput(csv).setMimeType(ContentService.MimeType.CSV);
+}
+
+function csvCell_(v) {
+  v = String(v);
+  return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+}
+
+function text_(s) {
+  return ContentService.createTextOutput(s).setMimeType(ContentService.MimeType.TEXT);
+}
