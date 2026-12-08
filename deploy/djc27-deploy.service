@@ -1,0 +1,8 @@
+[Unit]
+Description=Deploy new commits on main of the volunteer dashboard
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/djc27/deploy/deploy.sh
