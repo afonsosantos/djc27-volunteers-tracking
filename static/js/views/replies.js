@@ -26,7 +26,16 @@ export function init() {
 function save() { notify(); saveStore("replies", S.replies); }
 function setReply(id, patch) { S.replies[id] = { ...S.replies[id], ...patch, updated: new Date().toISOString() }; save(); }
 
-const firstName = (p, thread) => (thread && thread.greet) || (p.name || "").trim().split(/\s+/)[0] || "there";
+// "Surname, Given names" (as some people fill in the form) greets by the given name; never keep a trailing comma.
+function firstName(p, thread) {
+  if (thread && thread.greet) return thread.greet;
+  const name = (p.name || "").trim();
+  const given = name.includes(",") ? name.split(",")[1] : name;
+  return (given.trim().split(/\s+/)[0] || "").replace(/[,;]+$/, "") || "there";
+}
+// Lowercase the first letter of a team description for use mid-sentence, unless it starts with a name.
+// The last comma of a list becomes "and": "a, b, c" -> "a, b and c".
+const midSentence = (s) => (/^(Django|Python|PyCon)/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1)).replace(/, ([^,]+)$/, " and $1");
 
 /** The welcome email for a person's current seats, or null if they have none. */
 function compose(p, thread) {
@@ -43,7 +52,7 @@ function compose(p, thread) {
     `Hi ${firstName(p, thread)},`,
     `Thank you for applying to volunteer at DjangoCon Europe 2027 in Innsbruck. ` +
       (main.role === "lead" ? `We'd love for you to lead the ${team.name} team` : `We'd love to have you on the ${team.name} team`) +
-      `, which looks after ${team.blurb.charAt(0).toLowerCase() + team.blurb.slice(1)}.`,
+      `, which looks after ${midSentence(team.blurb)}.`,
     next,
     thread && thread.replyExtra,
     "Could you reply to confirm you're still available and happy with this role?",
