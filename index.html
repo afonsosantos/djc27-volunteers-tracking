@@ -4,34 +4,50 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DjangoCon Europe 2027 Seats</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <style>
+/* Fonts and colours follow the 2027.djangocon.eu site (static/sass/_variables.scss, _fonts.scss). */
+@font-face { font-family: "Lato"; font-weight: 400; font-display: swap; src: url("assets/fonts/lato-400-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Lato"; font-weight: 400; font-display: swap; src: url("assets/fonts/lato-400-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Lato"; font-weight: 700; font-display: swap; src: url("assets/fonts/lato-700-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Lato"; font-weight: 700; font-display: swap; src: url("assets/fonts/lato-700-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Lato"; font-weight: 900; font-display: swap; src: url("assets/fonts/lato-900-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Lato"; font-weight: 900; font-display: swap; src: url("assets/fonts/lato-900-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Anton SC"; font-weight: 400; font-display: swap; src: url("assets/fonts/anton-sc-400-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Anton SC"; font-weight: 400; font-display: swap; src: url("assets/fonts/anton-sc-400-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Anton"; font-weight: 400; font-display: swap; src: url("assets/fonts/anton-400-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Anton"; font-weight: 400; font-display: swap; src: url("assets/fonts/anton-400-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 /* Layout: header + summary strip, then team seat board (main) beside an inbox/sync rail, applicant pool below. */
 :root {
-  --bg: #f5f7f5; --surface: #ffffff; --surface-2: #eef2ef; --line: #d9e1db;
-  --fg: #14201a; --muted: #5d6b63; --accent: #0c4b33; --accent-soft: #dcebe3;
-  --warn: #9a5b00; --warn-soft: #fbefd9; --crit: #a32626; --crit-soft: #f8e1e1;
-  --ok: #1f7a4a; --info: #2a5ca8; --info-soft: #e1eaf8; --manual: #7a3fa0;
-  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
-  --font-body: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  /* site: $paper, $surface-sunken, $border-subtle, $ink, $text-muted, $accent, $link */
+  --bg: #e6e5e7; --surface: #f2f2f2; --surface-2: #e6e5e7; --line: #cccccc;
+  --fg: #191919; --muted: #4a4a4a; --accent: #b72b35; --accent-soft: #f1d6d8;
+  --warn: #8a5a00; --warn-soft: #ffeac2; --crit: #8c2129; --crit-soft: #f3d3d5;
+  --ok: #1f7a4a; --info: #1f5f78; --info-soft: #d9e7ed; --manual: #7a3fa0;
+  --font-hero: "Anton SC", "Anton", "Arial Narrow", sans-serif;
+  --font-display: "Anton", "Arial Narrow", sans-serif;
+  --font-body: "Lato", ui-sans-serif, system-ui, -apple-system, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0f1512; --surface: #161e1a; --surface-2: #1d2722; --line: #2b3832;
-    --fg: #e6ede9; --muted: #93a39a; --accent: #6fcf9f; --accent-soft: #1f3a2d;
-    --warn: #f0b45a; --warn-soft: #3a2c14; --crit: #f08a8a; --crit-soft: #3d1c1c;
-    --ok: #6fcf9f; --info: #8fb4f0; --info-soft: #1c2840; --manual: #c79be6;
+    /* site dark theme: black paper, white ink; the accent is lightened ($accent-light) so it reads as text on black */
+    --bg: #000000; --surface: #141414; --surface-2: #1f1f1f; --line: #333333;
+    --fg: #ffffff; --muted: #b0b0b0; --accent: #d05b62; --accent-soft: #3a1518;
+    --warn: #ffaa00; --warn-soft: #3a2a05; --crit: #ff7b7b; --crit-soft: #3d1416;
+    --ok: #6fcf9f; --info: #7fc4dd; --info-soft: #10262f; --manual: #c79be6;
     color-scheme: dark;
   }
 }
+.logo { display: block; height: 40px; width: auto; margin-bottom: 6px; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.5 var(--font-body); }
 .wrap { max-width: 1400px; margin: 0 auto; padding: 24px max(16px, env(safe-area-inset-right)) 64px max(16px, env(safe-area-inset-left)); }
-h1, h2, h3 { font-family: var(--font-display); margin: 0; text-wrap: balance; }
-h1 { font-size: 26px; letter-spacing: -0.01em; }
-h2 { font-size: 17px; }
-h3 { font-size: 15px; }
+h1, h2, h3 { margin: 0; text-wrap: balance; }
+/* Same as the site: the page title in Anton SC (small caps, so no text-transform, like .hero-content h1),
+   section headings in uppercase Anton, team names like .credits-team h2 (Lato black, uppercase, tracked). */
+h1 { font: 400 34px/1.1 var(--font-hero); }
+h2 { font: 400 18px/1.2 var(--font-display); letter-spacing: .02em; text-transform: uppercase; }
+h3 { font-size: 14px; font-weight: 900; letter-spacing: .04em; text-transform: uppercase; }
 .eyebrow { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; }
 .muted { color: var(--muted); }
 button, select, input { font: inherit; color: inherit; }
@@ -122,7 +138,7 @@ td.date { font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
 /* nav */
-nav.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 20px; overflow-x: auto; }
+nav.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 20px; flex-wrap: wrap; }
 nav.tabs a { padding: 8px 14px; color: var(--muted); text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; font-weight: 500; }
 nav.tabs a[aria-current="page"] { color: var(--fg); border-bottom-color: var(--accent); }
 nav.tabs .badge { display: inline-block; min-width: 18px; padding: 0 5px; margin-left: 6px; border-radius: 999px; background: var(--warn-soft); color: var(--warn); font-size: 11px; text-align: center; }
@@ -132,22 +148,8 @@ nav.tabs .badge { display: inline-block; min-width: 18px; padding: 0 5px; margin
 .seg button { border: 0; background: var(--surface); padding: 6px 12px; }
 .seg button[aria-pressed="true"] { background: var(--accent); color: var(--bg); }
 
-/* check-in */
-.progress { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin-bottom: 18px; }
-.prog { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; cursor: pointer; text-align: left; }
-.prog[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
-.prog .top { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; }
-.prog .top b { font-variant-numeric: tabular-nums; }
 .bar { height: 6px; background: var(--surface-2); border-radius: 3px; overflow: hidden; }
 .bar i { display: block; height: 100%; background: var(--ok); }
-.people { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
-.person { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
-.person:last-child { border-bottom: 0; }
-.person .who { min-width: 0; flex: 1 1 240px; }
-.person .who strong { display: block; }
-.person .when { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 90px; text-align: right; }
-.arrive { min-width: 128px; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface-2); font-weight: 600; }
-.arrive.on { background: var(--ok); border-color: var(--ok); color: var(--bg); }
 .tag.lead { background: var(--accent-soft); border-color: var(--accent); }
 
 /* autopilot */
@@ -172,25 +174,27 @@ nav.tabs .badge { display: inline-block; min-width: 18px; padding: 0 5px; margin
 
 /* share card: fixed light palette so the image looks the same whatever the screen theme */
 .share-wrap { overflow-x: auto; padding-bottom: 8px; }
-.sharecard { width: 880px; background: #ffffff; color: #14201a; font: 15px/1.4 var(--font-body); border-radius: 0; }
-.sharecard .sc-head { background: #0c4b33; color: #ffffff; padding: 22px 28px 18px; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; }
-.sharecard .sc-head h2 { font: 700 26px/1.1 var(--font-display); color: #ffffff; }
-.sharecard .sc-head .sub { font-size: 13px; color: #b9dcc9; margin-top: 4px; }
-.sharecard .sc-head .date { font-size: 13px; color: #b9dcc9; white-space: nowrap; }
+/* Fixed colours (not theme tokens) so the exported image looks the same in light and dark mode. Site palette. */
+.sharecard { width: 880px; background: #f2f2f2; color: #191919; font: 15px/1.4 var(--font-body); border-radius: 0; }
+.sharecard .sc-head { background: #191919; color: #ffffff; padding: 22px 28px 18px; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; border-bottom: 4px solid #b72b35; }
+.sharecard .sc-head img { display: block; height: 44px; width: auto; margin-bottom: 10px; }
+.sharecard .sc-head h2 { font: 400 32px/1.1 var(--font-hero); letter-spacing: 0; text-transform: none; color: #ffffff; }
+.sharecard .sc-head .sub { font-size: 13px; color: #b0b0b0; margin-top: 4px; }
+.sharecard .sc-head .date { font-size: 13px; color: #b0b0b0; white-space: nowrap; }
 .sharecard .sc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
-.sharecard .sc-team { padding: 14px 28px 16px; border-bottom: 1px solid #e3e9e5; }
-.sharecard .sc-team:nth-child(odd) { border-right: 1px solid #e3e9e5; }
+.sharecard .sc-team { padding: 14px 28px 16px; border-bottom: 1px solid #cccccc; }
+.sharecard .sc-team:nth-child(odd) { border-right: 1px solid #cccccc; }
 .sharecard .sc-name { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-.sharecard .sc-name b { font: 700 17px var(--font-display); color: #0c4b33; }
-.sharecard .sc-name span { font-size: 12px; color: #5d6b63; font-variant-numeric: tabular-nums; }
+.sharecard .sc-name b { font: 900 15px var(--font-body); letter-spacing: .04em; text-transform: uppercase; color: #191919; }
+.sharecard .sc-name span { font-size: 12px; color: #666666; font-variant-numeric: tabular-nums; }
 .sharecard .sc-lead { margin-top: 6px; font-size: 14px; }
-.sharecard .sc-lead em { font-style: normal; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #ffffff; background: #0c4b33; padding: 1px 6px; border-radius: 4px; margin-right: 6px; }
-.sharecard .sc-lead.open em { background: #a32626; }
-.sharecard .sc-lead.open { color: #a32626; }
-.sharecard .sc-members { margin-top: 6px; font-size: 14px; color: #2c3a33; }
+.sharecard .sc-lead em { font-style: normal; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #ffffff; background: #b72b35; padding: 1px 6px; border-radius: 4px; margin-right: 6px; }
+.sharecard .sc-lead.open em { background: #ffaa00; color: #191919; }
+.sharecard .sc-lead.open { color: #666666; }
+.sharecard .sc-members { margin-top: 6px; font-size: 14px; color: #333333; }
 .sharecard .sc-members .ok { color: #1f7a4a; font-weight: 700; }
-.sharecard .sc-members .dim { color: #5d6b63; font-size: 12px; }
-.sharecard .sc-foot { padding: 10px 28px; font-size: 12px; color: #5d6b63; display: flex; justify-content: space-between; }
+.sharecard .sc-members .dim { color: #666666; font-size: 12px; }
+.sharecard .sc-foot { padding: 10px 28px; font-size: 12px; color: #666666; display: flex; justify-content: space-between; }
 
 /* replies */
 .replies { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr)); gap: 14px; }
@@ -212,13 +216,40 @@ nav.tabs .badge { display: inline-block; min-width: 18px; padding: 0 5px; margin
 .team .confirm-line { font-size: 12px; color: var(--muted); margin-top: -4px; }
 .note { background: var(--info-soft); color: var(--fg); border-radius: 8px; padding: 10px 14px; margin-bottom: 16px; font-size: 13px; }
 .note.warn { background: var(--warn-soft); }
+
+/* group email */
+.group-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; }
+@media (max-width: 900px) { .group-grid { grid-template-columns: minmax(0, 1fr); } }
+.gteams { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; }
+.gteams label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; white-space: nowrap; }
+.reply .gteams input { width: auto; margin: 0; accent-color: var(--accent); }
+.grlist { display: flex; flex-direction: column; gap: 2px; font-size: 13px; max-height: 520px; overflow: auto; }
+.grlist .r { display: flex; justify-content: space-between; gap: 8px; }
+.grlist .r span:last-child { color: var(--muted); font-size: 12px; text-align: right; }
+.reply .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+/* Dropdowns: replace the native arrow (which sits hard against the edge) with our own chevron and room for it.
+   Last in the sheet and (0,1,1) specificity, so it wins over the `background:` shorthands above that set the colour. */
+:root { --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%234a4a4a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+@media (prefers-color-scheme: dark) {
+  :root { --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23b0b0b0' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+}
+select:not([multiple]) {
+  appearance: none; -webkit-appearance: none;
+  background-image: var(--chevron); background-repeat: no-repeat;
+  background-position: right 10px center; background-size: 10px 7px;
+  padding-right: 30px; line-height: 1.3; cursor: pointer;
+}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <div>
-      <div class="eyebrow">DjangoCon Europe 2027 · Innsbruck</div>
+      <picture>
+        <source srcset="assets/logo-dark-bg.svg" media="(prefers-color-scheme: dark)">
+        <img class="logo" src="assets/logo-light-bg.svg" alt="DjangoCon Europe 2027" width="160" height="40">
+      </picture>
       <h1>Volunteer seats</h1>
       <div class="muted" id="sources"></div>
     </div>
@@ -235,8 +266,8 @@ nav.tabs .badge { display: inline-block; min-width: 18px; padding: 0 5px; margin
     <a href="#seats" data-view="seats">Seats</a>
     <a href="#autopilot" data-view="autopilot">Autopilot <span class="badge" id="badge-autopilot" hidden></span></a>
     <a href="#share" data-view="share">Share</a>
-    <a href="#checkin" data-view="checkin">Check-in <span class="badge" id="badge-checkin" hidden></span></a>
     <a href="#replies" data-view="replies">Replies <span class="badge" id="badge-replies" hidden></span></a>
+    <a href="#group" data-view="group">Group email</a>
   </nav>
 
   <div id="banner"></div>
@@ -277,21 +308,6 @@ nav.tabs .badge { display: inline-block; min-width: 18px; padding: 0 5px; margin
     <div class="share-wrap"><div id="sharecard" class="sharecard"></div></div>
   </section>
 
-  <section id="view-checkin" hidden>
-    <div class="toolbar">
-      <label for="day" class="muted">Day</label>
-      <select id="day"></select>
-      <input id="cq" type="search" placeholder="Search name or email">
-      <div class="seg" role="group" aria-label="Show">
-        <button data-show="all" aria-pressed="true">Everyone</button>
-        <button data-show="missing" aria-pressed="false">Not arrived</button>
-        <button data-show="arrived" aria-pressed="false">Arrived</button>
-      </div>
-    </div>
-    <div class="progress" id="progress"></div>
-    <div class="people" id="people"></div>
-  </section>
-
   <section id="view-replies" hidden>
     <div class="note" id="replynote"></div>
     <div class="toolbar">
@@ -302,6 +318,39 @@ nav.tabs .badge { display: inline-block; min-width: 18px; padding: 0 5px; margin
       <button class="btn primary" id="queueall">Queue all ready drafts</button>
     </div>
     <div class="replies" id="replies"></div>
+  </section>
+
+  <section id="view-group" hidden>
+    <div class="note">Write one email to many volunteers, for example general information before the conference. Press <b>Queue Gmail draft</b>, then ask Claude to “create the queued Gmail drafts”. The draft goes to 2027@djangocon.eu with everyone in BCC, so volunteers don't see each other's addresses. People who declined are left out.</div>
+    <div class="group-grid">
+      <div class="reply">
+        <div class="toolbar">
+          <div class="seg" role="group" aria-label="Who gets it">
+            <button data-gaud="all" aria-pressed="true">Members and leads</button>
+            <button data-gaud="members" aria-pressed="false">Members only</button>
+            <button data-gaud="leads" aria-pressed="false">Leads only</button>
+          </div>
+        </div>
+        <div class="eyebrow">Teams</div>
+        <div class="gteams" id="gteams"></div>
+        <label class="eyebrow" for="gsubj">Subject</label>
+        <input id="gsubj">
+        <label class="eyebrow" for="gbody">Email</label>
+        <textarea id="gbody"></textarea>
+        <div class="row">
+          <button class="btn primary" id="gqueue">Queue Gmail draft</button>
+          <button class="btn" id="gcopy">Copy addresses</button>
+          <span class="savestate" id="gstate"></span>
+        </div>
+      </div>
+      <div class="reply">
+        <div class="eyebrow" id="grcount"></div>
+        <div id="grlist" class="grlist"></div>
+        <div class="meta" id="grmissing"></div>
+      </div>
+    </div>
+    <h2 style="margin:24px 0 10px">Sent and queued group emails</h2>
+    <div class="replies" id="ghistory"></div>
   </section>
 
   <div id="view-seats">
@@ -517,7 +566,7 @@ function toggleLead(id, team) {
 function commit() { build(); render(); saveOverrides(); }
 
 /* ---------- views ---------- */
-const VIEWS = ["seats", "autopilot", "share", "checkin", "replies"];
+const VIEWS = ["seats", "autopilot", "share", "replies", "group"];
 function currentView() { const h = location.hash.slice(1); return VIEWS.includes(h) ? h : "seats"; }
 function showView() {
   const v = currentView();
@@ -725,7 +774,8 @@ function renderShare() {
   const today = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
   $("#sharecard").replaceChildren(
     el("div", { class: "sc-head" },
-      el("div", {}, el("h2", {}, "DjangoCon Europe 2027 · Teams"), el("div", { class: "sub" }, `Innsbruck · ${teams.length} teams · ${total} people`)),
+      el("div", {}, el("img", { src: "assets/logo-dark-bg.svg", alt: "DjangoCon Europe 2027", width: "176", height: "44" }),
+        el("h2", {}, "Volunteer teams"), el("div", { class: "sub" }, `Innsbruck · ${teams.length} teams · ${total} people`)),
       el("div", { class: "date" }, "Updated " + today)),
     el("div", { class: "sc-grid" }, cells),
     el("div", { class: "sc-foot" }, el("span", {}, withConf ? "✓ confirmed by email" : ""), el("span", {}, "2027.djangocon.eu")));
@@ -733,7 +783,7 @@ function renderShare() {
 async function shareCanvas() {
   if (typeof html2canvas !== "function") throw new Error("Image library didn't load (are you offline?)");
   await document.fonts.ready;
-  return html2canvas($("#sharecard"), { scale: 2, backgroundColor: "#ffffff", logging: false });
+  return html2canvas($("#sharecard"), { scale: 2, backgroundColor: "#f2f2f2", logging: false });
 }
 function shareState(text, err) { const s = $("#sh-state"); s.textContent = text; s.className = "savestate" + (err ? " err" : ""); }
 $("#sh-dl").addEventListener("click", async () => {
@@ -754,54 +804,8 @@ $("#sh-copy").addEventListener("click", async () => {
 });
 ["#sh-core", "#sh-conf", "#sh-email"].forEach(s => $(s).addEventListener("change", renderShare));
 
-/* ---------- check-in ---------- */
-let EVENT = { days: ["Day 1"], signature: "" }, CHECKIN = {}, showMode = "all", teamFocus = "";
-const roster = () => {
-  const out = new Map();
-  for (const m of members.values()) {
-    if (!out.has(m.id)) out.set(m.id, { p: people.get(m.id), seats: [] });
-    out.get(m.id).seats.push(m);
-  }
-  return [...out.values()].sort((a, b) => norm(a.p.name).localeCompare(norm(b.p.name)));
-};
-function currentDay() {
-  let d = $("#day").value;
-  if (!EVENT.days.includes(d)) d = EVENT.days[0];
-  return d;
-}
-function setArrived(id, on) {
-  const day = currentDay();
-  CHECKIN[day] ||= {};
-  if (on) CHECKIN[day][id] = new Date().toISOString(); else delete CHECKIN[day][id];
-  renderCheckin(); renderBadges(); saveStore("checkin", CHECKIN);
-}
-function renderCheckin() {
-  const day = currentDay(), here = CHECKIN[day] || {};
-  const all = roster();
-  const q = norm($("#cq").value);
-  // per-team progress
-  $("#progress").replaceChildren(
-    progCard("", "Everyone", all.filter(r => here[r.p.id]).length, all.length),
-    ...TEAMS.map(t => { const ids = [...new Set(seatsOf(t.id).map(m => m.id))]; return progCard(t.id, t.name, ids.filter(id => here[id]).length, ids.length); }));
-  const rows = all
-    .filter(r => !teamFocus || r.seats.some(m => m.team === teamFocus))
-    .filter(r => showMode === "all" || (showMode === "arrived") === !!here[r.p.id])
-    .filter(r => !q || norm(r.p.name).includes(q) || (r.p.email || "").includes(q));
-  if (!rows.length) { $("#people").replaceChildren(el("div", { class: "empty" }, "No one matches this filter.")); return; }
-  $("#people").replaceChildren(...rows.map(({ p, seats }) => {
-    const at = here[p.id];
-    return el("div", { class: "person" },
-      el("div", { class: "who" }, el("strong", {}, p.name),
-        el("div", {}, seats.map(m => el("span", { class: "tag" + (m.role === "lead" ? " lead" : "") }, TEAM[m.team].name + (m.role === "lead" ? " · lead" : ""))))),
-      el("span", { class: "when" }, at ? new Date(at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : ""),
-      el("button", { class: "arrive" + (at ? " on" : ""), "aria-pressed": at ? "true" : "false", onclick: () => setArrived(p.id, !at) }, at ? "✓ Arrived" : "Mark arrived"));
-  }));
-}
-function progCard(id, name, n, total) {
-  return el("button", { class: "prog", "aria-pressed": teamFocus === id ? "true" : "false", onclick: () => { teamFocus = id; renderCheckin(); } },
-    el("div", { class: "top" }, el("span", {}, name), el("b", {}, `${n} / ${total}`)),
-    el("div", { class: "bar" }, el("i", { style: `width:${total ? Math.round(100 * n / total) : 0}%` })));
-}
+/* ---------- event (email signature) ---------- */
+let EVENT = { signature: "" };
 
 /* ---------- replies ---------- */
 let REPLIES = {}, replyMode = "open";
@@ -906,10 +910,92 @@ function replyCard({ p, thread, draft, saved }) {
       saved && saved.draftUrl && saved.draftUrl.startsWith("https://") ? el("a", { href: saved.draftUrl, target: "_blank", rel: "noopener", class: "btn" }, "Open draft") : null));
   return card;
 }
+/* ---------- group email ---------- */
+// data/group.json: { draft: {audience, teams, subject, body}, emails: [{id, audience, teams, subject, body, to, bcc, missing, status, ...}] }
+// Claude turns "queued" emails into Gmail drafts (To 2027@djangocon.eu, everyone in BCC) and sets status "drafted".
+const GROUP_TO = "2027@djangocon.eu";
+const AUDIENCE = { all: "Members and leads", members: "Members only", leads: "Leads only" };
+let GROUP = { draft: null, emails: [] };
+function groupDraft() {
+  if (!GROUP.draft) GROUP.draft = {
+    audience: "all",
+    teams: TEAMS.filter(t => t.id !== "core").map(t => t.id),
+    subject: "DjangoCon Europe 2027: information for volunteers",
+    body: "Hi everyone,\n\n\n\nBest,\n" + (EVENT.signature || ""),
+  };
+  return GROUP.draft;
+}
+// People in the chosen teams with the chosen role, minus anyone who declined. One entry per person.
+function groupRecipients(d) {
+  const byId = new Map();
+  for (const m of members.values()) {
+    if (!d.teams.includes(m.team) || replyStatus(m.id) === "declined") continue;
+    if (!byId.has(m.id)) byId.set(m.id, { p: people.get(m.id), seats: [] });
+    byId.get(m.id).seats.push(m);
+  }
+  return [...byId.values()].filter(({ seats }) => {
+    const lead = seats.some(m => m.role === "lead");
+    return d.audience === "all" || (d.audience === "leads") === lead;
+  }).sort((a, b) => norm(a.p.name).localeCompare(norm(b.p.name)));
+}
+let groupSaveTimer = null;
+const saveGroup = (soon) => {
+  clearTimeout(groupSaveTimer);
+  if (soon) groupSaveTimer = setTimeout(() => saveStore("group", GROUP), 600); else saveStore("group", GROUP);
+};
+function renderGroup() {
+  const d = groupDraft();
+  document.querySelectorAll("[data-gaud]").forEach(b => b.setAttribute("aria-pressed", b.dataset.gaud === d.audience ? "true" : "false"));
+  $("#gteams").replaceChildren(...TEAMS.map(t => {
+    const cb = el("input", { type: "checkbox", value: t.id, checked: d.teams.includes(t.id),
+      onchange: () => { d.teams = TEAMS.map(x => x.id).filter(id => id === t.id ? cb.checked : d.teams.includes(id)); renderGroup(); saveGroup(); } });
+    return el("label", {}, cb, t.name);
+  }));
+  if (document.activeElement !== $("#gsubj")) $("#gsubj").value = d.subject;
+  if (document.activeElement !== $("#gbody")) $("#gbody").value = d.body;
+  const rs = groupRecipients(d), withEmail = rs.filter(r => r.p.email), noEmail = rs.filter(r => !r.p.email);
+  $("#grcount").textContent = `${withEmail.length} ${withEmail.length === 1 ? "person gets" : "people get"} it (BCC)`;
+  $("#grlist").replaceChildren(...(rs.length ? rs.map(({ p, seats }) => el("div", { class: "r" },
+    el("span", {}, p.name, p.email ? null : el("span", { class: "muted" }, " · no email")),
+    el("span", {}, seats.map(m => TEAM[m.team].name + (m.role === "lead" ? " (lead)" : "")).join(", "))))
+    : [el("div", { class: "muted" }, "No one matches. Pick at least one team.")]));
+  $("#grmissing").textContent = noEmail.length ? `No email address for ${noEmail.map(r => r.p.name).join(", ")}, so they won't get it.` : "";
+  $("#gqueue").disabled = !withEmail.length;
+  // history
+  const hist = GROUP.emails.slice().reverse();
+  $("#ghistory").replaceChildren(...(hist.length ? hist.map(g => el("div", { class: "reply" },
+    el("div", { class: "head" }, el("strong", {}, g.subject), el("span", { class: "pill " + g.status }, g.status)),
+    el("div", { class: "meta" }, `${AUDIENCE[g.audience]} · ${g.teams.map(id => (TEAM[id] || { name: id }).name).join(", ")} · ${g.bcc.length} people · ${fmtDate(new Date(g.created))}`),
+    el("div", { class: "meta" }, g.body.split("\n").filter(Boolean).slice(0, 2).join(" ").slice(0, 200)),
+    el("div", { class: "row" },
+      g.status === "drafted" ? el("button", { class: "btn", onclick: () => { g.status = "sent"; g.updated = new Date().toISOString(); renderGroup(); saveGroup(); } }, "Mark sent") : null,
+      g.status === "queued" ? el("button", { class: "btn", onclick: () => { GROUP.emails = GROUP.emails.filter(x => x !== g); renderGroup(); saveGroup(); } }, "Cancel") : null,
+      el("button", { class: "btn", onclick: () => { Object.assign(d, { audience: g.audience, teams: g.teams.slice(), subject: g.subject, body: g.body }); $("#gsubj").value = d.subject; $("#gbody").value = d.body; renderGroup(); saveGroup(); window.scrollTo({ top: 0, behavior: "smooth" }); } }, "Reuse"),
+      g.draftUrl && g.draftUrl.startsWith("https://") ? el("a", { href: g.draftUrl, target: "_blank", rel: "noopener", class: "btn" }, "Open draft") : null)))
+    : [el("div", { class: "muted" }, "None yet.")]));
+}
+document.querySelectorAll("[data-gaud]").forEach(b => b.addEventListener("click", () => { groupDraft().audience = b.dataset.gaud; renderGroup(); saveGroup(); }));
+$("#gsubj").addEventListener("input", e => { groupDraft().subject = e.target.value; saveGroup(true); });
+$("#gbody").addEventListener("input", e => { groupDraft().body = e.target.value; saveGroup(true); });
+$("#gcopy").addEventListener("click", async () => {
+  const emails = groupRecipients(groupDraft()).map(r => r.p.email).filter(Boolean);
+  try { await navigator.clipboard.writeText(emails.join(", ")); $("#gstate").textContent = `Copied ${emails.length} addresses`; }
+  catch (e) { $("#gstate").textContent = "Couldn't copy"; }
+});
+$("#gqueue").addEventListener("click", () => {
+  const d = groupDraft(), rs = groupRecipients(d);
+  if (!d.subject.trim() || !d.body.trim()) { $("#gstate").textContent = "Write a subject and an email first"; return; }
+  const now = new Date().toISOString();
+  GROUP.emails.push({
+    id: "g" + Date.now(), created: now, updated: now, status: "queued",
+    audience: d.audience, teams: d.teams.slice(), subject: d.subject, body: d.body,
+    to: [GROUP_TO], bcc: rs.map(r => r.p.email).filter(Boolean), missing: rs.filter(r => !r.p.email).map(r => r.p.name),
+  });
+  $("#gstate").textContent = "Queued. Ask Claude to create the queued Gmail drafts.";
+  renderGroup(); saveGroup();
+});
+
 function renderBadges() {
-  const day = currentDay(), here = CHECKIN[day] || {};
-  const r = roster(), missing = r.filter(x => !here[x.p.id]).length;
-  const b1 = $("#badge-checkin"); b1.hidden = false; b1.textContent = `${r.length - missing}/${r.length}`;
   const todo = replyCandidates().filter(c => c.draft && !(c.saved && ["queued", "drafted", "sent", "confirmed", "declined"].includes(c.saved.status))).length;
   const b2 = $("#badge-replies"); b2.hidden = !todo; b2.textContent = todo;
 }
@@ -945,10 +1031,10 @@ function render() {
   $("#flags").replaceChildren(...(flags.length ? flags.map(f => el("div", { class: "flag " + f.level }, el("span", { class: "dot" }), el("span", {}, f.text))) : [el("div", { class: "muted" }, "Nothing to flag.")]));
 
   renderPool(pool);
-  renderCheckin();
   renderReplies();
   renderAutopilot();
   renderShare();
+  renderGroup();
   renderBadges();
 }
 function stat(n, label, cls = "") { return el("div", { class: "stat " + cls }, el("b", {}, n), el("span", { class: "muted" }, label)); }
@@ -1116,14 +1202,11 @@ async function load() {
     catch (e) { serverOK = false; try { return JSON.parse(localStorage.getItem("djc27-" + name)); } catch (e2) { return null; } }
   };
   serverOK = true;
-  const [ovr, checkin, replies, event] = await Promise.all([readStore("overrides"), readStore("checkin"), readStore("replies"), readStore("event")]);
+  const [ovr, replies, event, group] = await Promise.all([readStore("overrides"), readStore("replies"), readStore("event"), readStore("group")]);
   OVR = Object.assign({ add: [], remove: [], role: {} }, ovr || {});
-  CHECKIN = checkin || {};
   REPLIES = replies || {};
-  if (event && Array.isArray(event.days) && event.days.length) EVENT = event;
-  const daySel = $("#day"), prevDay = daySel.value || (() => { try { return localStorage.getItem("djc27-day"); } catch (e) { return null; } })();
-  daySel.replaceChildren(...EVENT.days.map(d => el("option", { value: d }, d)));
-  daySel.value = EVENT.days.includes(prevDay) ? prevDay : EVENT.days[0];
+  GROUP = Object.assign({ draft: null, emails: [] }, group || {});
+  if (event) EVENT = event;
 
   const tf = $("#teamfilter"), cur = tf.value;
   tf.replaceChildren(el("option", { value: "" }, "All preferred teams"), ...TEAMS.filter(t => t.applyLabel).map(t => el("option", { value: t.id }, t.name)));
@@ -1151,13 +1234,6 @@ $("#sync").addEventListener("click", async () => {
     st.textContent = e.message; st.className = "savestate err";
   } finally { btn.disabled = false; btn.textContent = "Update from Google Sheets"; }
 });
-$("#day").addEventListener("change", () => { try { localStorage.setItem("djc27-day", $("#day").value); } catch (e) {} renderCheckin(); renderBadges(); });
-$("#cq").addEventListener("input", renderCheckin);
-document.querySelectorAll("[data-show]").forEach(b => b.addEventListener("click", () => {
-  showMode = b.dataset.show;
-  document.querySelectorAll("[data-show]").forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
-  renderCheckin();
-}));
 document.querySelectorAll("[data-rshow]").forEach(b => b.addEventListener("click", () => {
   replyMode = b.dataset.rshow;
   document.querySelectorAll("[data-rshow]").forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false"));

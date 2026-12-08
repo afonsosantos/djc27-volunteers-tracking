@@ -5,7 +5,6 @@
 
 Serves the static files and keeps dashboard state in data/:
   overrides.json  seat changes made in the dashboard
-  checkin.json    who has arrived, per conference day
   replies.json    reply emails queued for Claude to turn into Gmail drafts
 "Update from Google Sheets" pulls the form responses and the Program Team
 tab through the Apps Script in sheets-sync/ (configured in .env). A manual
@@ -25,7 +24,7 @@ DATA = os.path.join(ROOT, "data")
 PORT = int(os.environ.get("PORT", "8027"))
 MAX_BODY = 2 * 1024 * 1024
 # Files the dashboard may overwrite via PUT /api/<name>
-JSON_STORES = {"overrides", "checkin", "replies"}
+JSON_STORES = {"overrides", "replies", "group"}
 
 
 def load_env():

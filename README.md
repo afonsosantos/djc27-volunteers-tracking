@@ -13,8 +13,8 @@ It has no dependencies beyond the Python standard library.
 - **Seats**: teams, their leads and members. You can add people (anyone can be in several teams, or lead several), drag them between teams, and see who is still waiting for a seat.
 - **Autopilot**: suggests seats for the applicants who are still waiting. It looks at who the organisers marked in the sheet's Selected column, then fills each team towards a target size. Nothing changes until you press Apply.
 - **Share**: a compact image of every team, to copy or download for WhatsApp.
-- **Check-in**: mark people as arrived on each conference day.
 - **Replies**: welcome emails written from each person's seat. Queued emails are turned into Gmail drafts by Claude. This view also tracks who was emailed and who confirmed.
+- **Group email**: one email to members and leads, members only, or leads only, in the teams you pick. It goes to 2027@djangocon.eu with everyone in BCC, and leaves out people who declined. Queued emails are turned into Gmail drafts by Claude.
 
 ## Data
 
@@ -26,9 +26,9 @@ Everything lives in `data/`:
 | `teams.json` | Teams, website credits, Program Team tab, Autopilot targets | Edited by hand; the sync updates the Program Team tab |
 | `overrides.json` | Seat changes made in the dashboard | The dashboard |
 | `replies.json` | Emails written, queued, sent and confirmed | The dashboard and Claude |
-| `checkin.json` | Arrivals per conference day | The dashboard |
+| `group.json` | Group emails: the one being written, and those queued, drafted and sent | The dashboard and Claude |
 | `emails.json` | Organiser email threads to answer | Claude |
-| `event.json` | Conference day names and email signature | Edited by hand |
+| `event.json` | Email signature | Edited by hand |
 
 This repo contains applicants' personal data, so keep it private.
 
