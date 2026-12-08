@@ -8,6 +8,7 @@ import * as autopilot from "./views/autopilot.js";
 import * as share from "./views/share.js";
 import * as replies from "./views/replies.js";
 import * as group from "./views/group.js";
+import * as theme from "./theme.js";
 
 const VIEWS = { seats, autopilot, share, replies, group };
 
@@ -69,8 +70,10 @@ async function onImport(e) {
 }
 
 for (const v of Object.values(VIEWS)) v.init?.();
+theme.init();
 subscribe(renderAll);
-window.addEventListener("hashchange", showView);
+// a new tab starts at its top, not wherever the last one was scrolled to
+window.addEventListener("hashchange", () => { showView(); window.scrollTo(0, 0); });
 $("#reload").addEventListener("click", load);
 $("#sync").addEventListener("click", onSync);
 $("#csvfile").addEventListener("change", onImport);

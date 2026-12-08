@@ -2,7 +2,8 @@
 // applicants still waiting for a seat.
 
 import { $, el, norm, fmtDate, safeUrl } from "../dom.js";
-import { S, SOURCE_LABEL, seatsOf, seatedIds, replyStatus, unseatedApplicants, sortSeats, byName, place, unseat, toggleLead } from "../state.js";
+import { avatar } from "../avatar.js";
+import { S, SOURCE_LABEL, seatsOf, seatedIds, replyStatus, unseatedApplicants, notSelectedNotices, sortSeats, byName, place, unseat, toggleLead } from "../state.js";
 
 const DONE = ["sent", "confirmed", "declined"];
 
@@ -44,7 +45,7 @@ export function render() {
   renderPool(pool);
 }
 
-const stat = (n, label, cls = "") => el("div", { class: "stat " + cls }, el("b", {}, n), el("span", { class: "muted" }, label));
+const stat = (n, label, cls = "") => el("div", { class: "stat " + (n === 0 ? "zero" : cls) }, el("b", {}, n), el("span", { class: "muted" }, label));
 const personLabel = (p) => (p.email ? `${p.name} <${p.email}>` : p.name);
 
 /* ---------- team cards ---------- */
@@ -53,8 +54,12 @@ function teamCard(t, pool) {
   const leads = seats.filter((m) => m.role === "lead"), rest = seats.filter((m) => m.role !== "lead");
   const waiting = pool.filter((p) => p.applied.includes(t.id)).length;
   const showLead = !(t.leadSeat === false && !leads.length);
-  const card = el("article", { class: "team", "data-team": t.id },
-    el("div", { class: "team-head" }, el("h3", {}, t.name), el("span", { class: "count" }, seats.length + (seats.length === 1 ? " person" : " people"))),
+  const n = new Set(seats.map((m) => m.id)).size;
+  return el("article", { class: "team", "data-team": t.id },
+    el("div", { class: "team-head" }, el("h3", {}, t.name),
+      el("span", { class: "count" }, t.target ? `${n} of ${t.target}` : n + (n === 1 ? " person" : " people"))),
+    // how full the team is, against its target size in teams.json
+    t.target ? el("div", { class: "bar", title: `${n} of ${t.target} seats filled` }, el("i", { style: `width:${Math.min(100, Math.round((100 * n) / t.target))}%` })) : null,
     el("div", { class: "blurb" }, t.blurb),
     confirmLine(seats),
     showLead ? el("div", { class: "seat-label" }, "Lead") : null,
@@ -65,14 +70,6 @@ function teamCard(t, pool) {
       `${waiting} applicant${waiting > 1 ? "s" : ""} waiting for this team →`) : null,
     addRow(t, seats),
   );
-  card.addEventListener("dragover", (e) => { e.preventDefault(); card.classList.add("drop"); });
-  card.addEventListener("dragleave", () => card.classList.remove("drop"));
-  card.addEventListener("drop", (e) => {
-    e.preventDefault(); card.classList.remove("drop");
-    const id = e.dataTransfer.getData("text/plain");
-    if (id && S.people.has(id)) place(id, t.id);
-  });
-  return card;
 }
 
 function confirmLine(seats) {
@@ -88,9 +85,8 @@ function chip(m) {
   const confText = { confirmed: "confirmed by email", declined: "declined by email", sent: "welcome email sent, awaiting reply" }[conf];
   const title = [p.name, p.email, [...m.sources].map((s) => SOURCE_LABEL[s]).join(", "), confText].filter(Boolean).join(" · ");
   const lead = m.role === "lead";
-  return el("span", { class: "chip" + (lead ? " lead" : "") + (conf === "declined" ? " declined" : ""), title, draggable: "true",
-      ondragstart: (e) => { e.dataTransfer.setData("text/plain", m.id); e.dataTransfer.effectAllowed = "copyMove"; } },
-    el("span", { class: "src " + m.source }),
+  return el("span", { class: "chip" + (lead ? " lead" : "") + (conf === "declined" ? " declined" : ""), title },
+    avatar(p, (lead ? "lg " : "") + m.source), // ring colour = where the seat came from
     el("span", { class: "nm" }, p.name),
     conf === "confirmed" ? el("span", { class: "ok", "aria-label": "confirmed" }, "✓") : null,
     el("button", { class: "x", title: lead ? "Make member" : "Make lead", "aria-label": (lead ? "Make member: " : "Make lead: ") + p.name, onclick: () => toggleLead(m.id, m.team) }, lead ? "↓" : "★"),
@@ -123,12 +119,15 @@ function mailCard(t) {
   const sug = t.suggest && S.team[t.suggest.team];
   const seated = p && sug && seatsOf(sug.id).some((m) => m.id === p.id);
   const url = safeUrl(t.url);
-  return el("div", { class: "mail" },
+  // answered (in emails.json, or its reply already went out): a short line, not a to-do
+  const done = t.status !== "awaiting-reply" || DONE.includes(replyStatus((t.email || "").toLowerCase()));
+  return el("div", { class: "mail" + (done ? " done" : "") },
     el("div", { class: "row muted" }, t.date, el("span", {}, "·"), t.person),
     el("div", { class: "subj" }, t.subject),
-    el("div", { class: "muted" }, t.summary),
-    el("div", { class: "act" }, t.action),
+    done ? null : el("div", { class: "muted" }, t.summary),
+    done ? null : el("div", { class: "act" }, t.action),
     el("div", { class: "row" },
+      done ? el("span", { class: "answered" }, "✓ Answered") : null,
       url ? el("a", { href: url, target: "_blank", rel: "noopener" }, "Open in Gmail") : null,
       sug && p ? (seated
         ? el("span", { class: "muted" }, "✓ seated in " + sug.name)
@@ -162,6 +161,8 @@ function computeFlags(openLeads) {
 function renderPool(pool = unseatedApplicants()) {
   const q = norm($("#q").value), tf = $("#teamfilter").value;
   const emailed = new Set(S.emails.threads.map((t) => (t.email || "").toLowerCase()));
+  const told = notSelectedNotices();
+  const TOLD = { sent: "told not selected", drafted: "“not selected” drafted", queued: "“not selected” queued" };
   const rows = pool
     .filter((p) => !tf || p.applied.includes(tf))
     .filter((p) => !q || norm(p.name).includes(q) || p.email.includes(q))
@@ -172,14 +173,14 @@ function renderPool(pool = unseatedApplicants()) {
     const sel = el("select", { "aria-label": "Team for " + p.name }, ...S.teams.map((t) => el("option", { value: t.id, selected: t.id === p.applied[0] }, t.name)));
     const role = el("select", { "aria-label": "Role for " + p.name }, el("option", { value: "member" }, "Member"), el("option", { value: "lead" }, "Lead"));
     const why = el("div", { class: "why clamp", title: "Click to expand", onclick: () => why.classList.toggle("clamp") }, p.why.join("\n\n"));
-    const tr = el("tr", { draggable: "true", ondragstart: (e) => { e.dataTransfer.setData("text/plain", p.id); e.dataTransfer.effectAllowed = "copyMove"; } },
+    return el("tr", {},
       el("td", {}, el("div", {}, el("strong", {}, p.name)), el("div", { class: "muted" }, p.email)),
       el("td", {}, p.applied.map((id) => el("span", { class: "tag" }, S.team[id] ? S.team[id].name : id)),
         emailed.has(p.id) ? el("span", { class: "tag mail" }, "emailed") : null,
+        told.has(p.id) ? el("span", { class: "tag told" }, TOLD[told.get(p.id)]) : null,
         p.rows > 1 ? el("span", { class: "tag dup" }, p.rows + " applications") : null),
       el("td", { class: "date" }, fmtDate(p.ts)),
       el("td", {}, why),
-      el("td", {}, el("div", { class: "assign" }, sel, role, el("button", { class: "btn primary", onclick: () => place(p.id, sel.value, role.value) }, "Seat"))));
-    return tr;
+      el("td", {}, el("div", { class: "assign" }, sel, role, el("button", { class: "btn", onclick: () => place(p.id, sel.value, role.value) }, "Seat"))));
   }));
 }

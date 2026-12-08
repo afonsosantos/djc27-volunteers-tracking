@@ -113,6 +113,18 @@ export const seatsOf = (teamId) => [...S.members.values()].filter((m) => m.team 
 export const seatedIds = () => new Set([...S.members.values()].map((m) => m.id));
 export const replyStatus = (id) => S.replies[id] && S.replies[id].status;
 export const unseatedApplicants = () => { const seated = seatedIds(); return [...S.people.values()].filter((p) => p.rows && !seated.has(p.id)); };
+/** Who has had the "not selected" group email: person id -> "queued" | "drafted" | "sent" (the furthest along). */
+export function notSelectedNotices() {
+  const rank = { queued: 1, drafted: 2, sent: 3 }, out = new Map();
+  for (const g of S.group.emails) {
+    if (g.audience !== "unseated") continue;
+    for (const email of g.bcc) {
+      const id = email.toLowerCase();
+      if (!out.has(id) || rank[g.status] > rank[out.get(id)]) out.set(id, g.status);
+    }
+  }
+  return out;
+}
 export const byName = (a, b) => norm(a.name).localeCompare(norm(b.name));
 export const sortSeats = (seats) => seats.sort((a, b) => (SOURCE_ORDER[a.source] - SOURCE_ORDER[b.source]) || byName(S.people.get(a.id), S.people.get(b.id)));
 

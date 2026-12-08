@@ -44,7 +44,8 @@ class Replies(RootModel[dict[str, Reply]]):
 
 
 # group.json: emails to many volunteers at once, sent as one Gmail draft with everyone in BCC
-Audience = Literal["all", "members", "leads"]
+# "unseated" is the "not selected" email to applicants without a seat
+Audience = Literal["all", "members", "leads", "unseated"]
 
 
 class GroupDraft(Loose):

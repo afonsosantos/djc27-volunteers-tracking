@@ -15,6 +15,7 @@ const SIGNALS = [
   { key: "early", short: "Applied early", label: "Applied in the first two weeks", test: (p) => p.ts && firstTs && p.ts - firstTs < 14 * 864e5 },
 ];
 const TARGETS_KEY = "djc27-targets"; // team sizes are a per-browser preference
+const scoreTag = (score) => el("span", { class: "score", title: "Score: the sum of the weights of the signals in their answer" }, score.toFixed(1));
 let firstTs = null, weights = {}, learned = { pos: 0, neg: 0, rows: [] }, targets = {};
 
 const hasSignal = (s, p) => (s.test ? !!s.test(p) : s.re.test(p.why.join(" ")));
@@ -136,7 +137,7 @@ export function render() {
             el("button", { class: "btn", onclick: () => placeMany([{ id: lead.p.id, team: id, role: "lead" }]) }, "Make lead"))
         : el("div", { class: "lead-sug" }, "Lead seat is open and no candidate mentions organising experience. Pick one yourself."),
       list.length ? list.map((c) => el("div", { class: "cand" },
-        el("div", { class: "info" }, el("strong", {}, c.p.name), " ", el("span", { class: "score", title: "score" }, c.score.toFixed(1)),
+        el("div", { class: "info" }, el("strong", {}, c.p.name), scoreTag(c.score),
           el("div", { class: "why-tags" }, c.hits.map((s) => el("span", { class: "tag" }, s.short)),
             c.via ? el("span", { class: "tag mail" }, "asked for " + (S.team[c.p.applied[0]] || {}).name + ", " + c.via) : null,
             !c.hits.length ? el("span", { class: "tag" }, "no strong signals") : null)),
@@ -153,11 +154,14 @@ export function render() {
 
   // waitlist
   const wl = Object.entries(wait);
-  $("#apwait").replaceChildren(...(wl.length ? wl.map(([id, list]) => el("article", { class: "team" },
-    el("div", { class: "team-head" }, el("h3", {}, (S.team[id] || { name: "Other" }).name), el("span", { class: "count" }, list.length + " waiting")),
-    list.map((c, i) => el("div", { class: "cand" },
-      el("div", { class: "info" }, el("span", { class: "muted" }, `${i + 1}. `), el("strong", {}, c.p.name), " ", el("span", { class: "score" }, c.score.toFixed(1)),
-        el("div", { class: "why-tags" }, c.hits.map((s) => el("span", { class: "tag" }, s.short)))),
-      el("button", { class: "btn", onclick: () => placeMany([{ id: c.p.id, team: id, role: "member" }]) }, "Seat anyway")))))
-    : [el("div", { class: "muted" }, "No one is waiting.")]));
+  // A table: one row per person, grouped by the team they asked for, best score first.
+  $("#apwait").replaceChildren(...(wl.length ? wl.flatMap(([id, list]) => [
+    el("tr", { class: "group" }, el("th", { colspan: 5 }, (S.team[id] || { name: "Other" }).name, el("span", { class: "count" }, `${list.length} waiting`))),
+    ...list.map((c, i) => el("tr", {},
+      el("td", { class: "rank" }, i + 1),
+      el("td", {}, el("strong", {}, c.p.name)),
+      el("td", {}, scoreTag(c.score)),
+      el("td", {}, el("div", { class: "why-tags" }, c.hits.length ? c.hits.map((s) => el("span", { class: "tag" }, s.short)) : el("span", { class: "muted" }, "No strong signals"))),
+      el("td", { class: "act" }, el("button", { class: "btn", onclick: () => placeMany([{ id: c.p.id, team: id, role: "member" }]) }, "Seat anyway")))),
+  ]) : [el("tr", {}, el("td", { colspan: 5, class: "empty" }, "No one is waiting."))]));
 }

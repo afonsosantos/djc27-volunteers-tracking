@@ -10,11 +10,11 @@ uv run pytest               # tests
 
 ## Views
 
-- **Seats**: teams, their leads and members. You can add people (anyone can be in several teams, or lead several), drag them between teams, and see who is still waiting for a seat.
+- **Seats**: teams, their leads and members, with Gravatar photos (initials when someone has none). You can add people from the row at the bottom of each team (anyone can be in several teams, or lead several) and see who is still waiting for a seat. Showing a photo sends a hash of that person's email to gravatar.com, for seated people only.
 - **Autopilot**: suggests seats for the applicants who are still waiting. It looks at who the organisers marked in the sheet's Selected column, then fills each team towards a target size. Nothing changes until you press Apply.
 - **Share**: a compact image of every team, to copy or download for WhatsApp.
 - **Replies**: welcome emails written from each person's seat. Queued emails are turned into Gmail drafts by Claude. This view also tracks who was emailed and who confirmed.
-- **Group email**: one email to members and leads, members only, or leads only, in the teams you pick. It goes to 2027@djangocon.eu with everyone in BCC, and leaves out people who declined. Queued emails are turned into Gmail drafts by Claude.
+- **Group email**: one email to members and leads, members only, or leads only, in the teams you pick. It goes to 2027@djangocon.eu with everyone in BCC, and leaves out people who declined. **Not selected** writes the answer for applicants without a seat, and skips anyone who was already told. Queued emails are turned into Gmail drafts by Claude.
 
 ## Layout
 
@@ -35,8 +35,6 @@ static/               the page, no build step
 data/                 the data (see below)
 tests/                API tests, run on a temporary copy of data/
 ```
-
-API docs are at http://localhost:8027/api/docs while it runs.
 
 ## Data
 

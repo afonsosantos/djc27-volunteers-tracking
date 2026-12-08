@@ -20,7 +20,7 @@ from dashboard.sheets import SyncError, sync_from_sheets
 
 MAX_BODY = 2 * 1024 * 1024
 
-app = FastAPI(title="DjangoCon Europe 2027 volunteer seats", docs_url="/api/docs", redoc_url=None)
+app = FastAPI(title="DjangoCon Europe 2027 volunteer seats", docs_url=None, redoc_url=None, openapi_url=None)
 
 
 @app.middleware("http")

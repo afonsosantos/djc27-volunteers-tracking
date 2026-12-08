@@ -10,6 +10,11 @@ def test_page_is_served(client):
     assert r.headers["cache-control"] == "no-store"
 
 
+def test_api_docs_are_off(client):
+    for path in ("/api/docs", "/docs", "/redoc", "/openapi.json"):
+        assert client.get(path).status_code == 404
+
+
 def test_data_has_everything_the_page_needs(client):
     d = client.get("/api/data").json()
     assert {"teams", "emails", "event", "sheet", "overrides", "replies", "group"} <= d.keys()
@@ -50,6 +55,8 @@ def test_unknown_store_is_404(client):
 def test_group_email_shape(client, data_dir):
     group = {"draft": None, "emails": [{"id": "g1", "status": "queued", "audience": "leads", "teams": ["coc"],
                                         "subject": "Hi", "body": "Hello", "to": ["2027@djangocon.eu"], "bcc": ["a@b.c"]}]}
+    assert client.put("/api/stores/group", json=group).status_code == 200
+    group["emails"][0]["audience"] = "unseated"  # the "not selected" email
     assert client.put("/api/stores/group", json=group).status_code == 200
     assert client.put("/api/stores/group", json={"emails": [{"id": "g1", "status": "queued"}]}).status_code == 400
 

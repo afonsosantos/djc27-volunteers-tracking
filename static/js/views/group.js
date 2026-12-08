@@ -1,12 +1,13 @@
-// Group email: one email to many volunteers. Queued emails are turned into a single Gmail draft by
-// Claude: To 2027@djangocon.eu, everyone in BCC. Stored in data/group.json.
+// Group email: one email to many people. Either information for seated volunteers (members, leads or
+// both), or the "not selected" answer for applicants without a seat. Queued emails are turned into a
+// single Gmail draft by Claude: To 2027@djangocon.eu, everyone in BCC. Stored in data/group.json.
 
 import { $, $$, el, norm, fmtDate, status, safeUrl } from "../dom.js";
-import { S, replyStatus } from "../state.js";
+import { S, replyStatus, unseatedApplicants, notSelectedNotices, notify } from "../state.js";
 import { saveStore } from "../api.js";
 
 const TO = "2027@djangocon.eu";
-const AUDIENCE = { all: "Members and leads", members: "Members only", leads: "Leads only" };
+const AUDIENCE = { all: "Members and leads", members: "Members only", leads: "Leads only", unseated: "Not selected" };
 let saveTimer = null;
 
 function save(debounced = false) {
@@ -15,57 +16,93 @@ function save(debounced = false) {
   else saveStore("group", S.group);
 }
 
+/* ---------- starting texts ---------- */
+const signature = () => "Best,\n" + (S.event.signature || "");
+const TEMPLATES = {
+  info: () => ({
+    subject: "DjangoCon Europe 2027: information for volunteers",
+    body: "Hi everyone,\n\n\n\n" + signature(),
+  }),
+  notSelected: () => ({
+    subject: "DjangoCon Europe 2027: your volunteer application",
+    body: [
+      "Hi,",
+      "Thank you for applying to volunteer at DjangoCon Europe 2027 in Innsbruck, and for the time you put into your application.",
+      "We received many more applications than we have places on the teams, and we're sorry to say that we can't offer you a role this time. It wasn't an easy choice, and it says nothing about what you could bring to the community.",
+      "We'd still love to see you at the conference, and we hope you'll apply again for a future edition.",
+      signature(),
+    ].join("\n\n"),
+  }),
+};
+const templateFor = (audience) => (audience === "unseated" ? TEMPLATES.notSelected() : TEMPLATES.info());
+/** True while the text is still one of the starting texts, so switching audience may replace it. */
+const untouched = (d) => Object.values(TEMPLATES).some((t) => { const x = t(); return x.subject === d.subject && x.body === d.body; });
+
 /** The email being written. Starts with every team except Core. */
 function draft() {
-  S.group.draft ||= {
-    audience: "all",
-    teams: S.teams.filter((t) => t.id !== "core").map((t) => t.id),
-    subject: "DjangoCon Europe 2027: information for volunteers",
-    body: "Hi everyone,\n\n\n\nBest,\n" + (S.event.signature || ""),
-  };
+  S.group.draft ||= { audience: "all", teams: S.teams.filter((t) => t.id !== "core").map((t) => t.id), ...TEMPLATES.info() };
   return S.group.draft;
 }
+function setAudience(audience) {
+  const d = draft();
+  if (untouched(d)) Object.assign(d, templateFor(audience)); // never overwrite something the person wrote
+  d.audience = audience;
+}
 
-/** People in the chosen teams with the chosen role, minus anyone who declined. One entry per person. */
+/* ---------- who gets it ---------- */
+/** -> { list: [{ p, label }], skipped: number of people left out because they were already told } */
 function recipients(d) {
+  if (d.audience === "unseated") {
+    // applicants without a seat who asked for one of the ticked teams, minus anyone already told
+    const told = notSelectedNotices();
+    const pool = unseatedApplicants().filter((p) => !p.applied.length || p.applied.some((t) => d.teams.includes(t)));
+    const list = pool.filter((p) => !told.has(p.id))
+      .map((p) => ({ p, label: p.applied.map((t) => (S.team[t] || { name: t }).name).join(", ") || "No team chosen" }));
+    return { list: list.sort((a, b) => norm(a.p.name).localeCompare(norm(b.p.name))), skipped: pool.length - list.length };
+  }
   const byId = new Map();
   for (const m of S.members.values()) {
     if (!d.teams.includes(m.team) || replyStatus(m.id) === "declined") continue;
     if (!byId.has(m.id)) byId.set(m.id, { p: S.people.get(m.id), seats: [] });
     byId.get(m.id).seats.push(m);
   }
-  return [...byId.values()]
+  const list = [...byId.values()]
     .filter(({ seats }) => d.audience === "all" || (d.audience === "leads") === seats.some((m) => m.role === "lead"))
-    .sort((a, b) => norm(a.p.name).localeCompare(norm(b.p.name)));
+    .map(({ p, seats }) => ({ p, label: seats.map((m) => S.team[m.team].name + (m.role === "lead" ? " (lead)" : "")).join(", ") }));
+  return { list: list.sort((a, b) => norm(a.p.name).localeCompare(norm(b.p.name))), skipped: 0 };
 }
 
 export function init() {
-  for (const b of $$("[data-gaud]")) b.addEventListener("click", () => { draft().audience = b.dataset.gaud; render(); save(); });
+  for (const b of $$("[data-gaud]")) b.addEventListener("click", () => { setAudience(b.dataset.gaud); render(); save(); });
   $("#gsubj").addEventListener("input", (e) => { draft().subject = e.target.value; save(true); });
   $("#gbody").addEventListener("input", (e) => { draft().body = e.target.value; save(true); });
   $("#gcopy").addEventListener("click", async () => {
-    const emails = recipients(draft()).map((r) => r.p.email).filter(Boolean);
+    const emails = recipients(draft()).list.map((r) => r.p.email).filter(Boolean);
     try { await navigator.clipboard.writeText(emails.join(", ")); status("#gstate", `Copied ${emails.length} addresses`); }
     catch (e) { status("#gstate", "Couldn't copy", true); }
   });
   $("#gqueue").addEventListener("click", () => {
-    const d = draft(), rs = recipients(d);
+    const d = draft(), { list } = recipients(d);
     if (!d.subject.trim() || !d.body.trim()) { status("#gstate", "Write a subject and an email first", true); return; }
     const now = new Date().toISOString();
     S.group.emails.push({
       id: "g" + Date.now(), created: now, updated: now, status: "queued",
       audience: d.audience, teams: [...d.teams], subject: d.subject, body: d.body,
-      to: [TO], bcc: rs.map((r) => r.p.email).filter(Boolean), missing: rs.filter((r) => !r.p.email).map((r) => r.p.name),
+      to: [TO], bcc: list.map((r) => r.p.email).filter(Boolean), missing: list.filter((r) => !r.p.email).map((r) => r.p.name),
     });
     status("#gstate", "Queued. Ask Claude to create the queued Gmail drafts.");
-    render(); save();
+    changed();
   });
 }
 
+/** A group email was added, sent or cancelled: other tabs show who was told, so re-render everything. */
+function changed() { notify(); save(); }
+
 export function render() {
-  const d = draft();
+  const d = draft(), declining = d.audience === "unseated";
   for (const b of $$("[data-gaud]")) b.setAttribute("aria-pressed", b.dataset.gaud === d.audience ? "true" : "false");
-  $("#gteams").replaceChildren(...S.teams.map((t) => {
+  $("#gteams-label").textContent = declining ? "Applied for" : "Teams";
+  $("#gteams").replaceChildren(...S.teams.filter((t) => !declining || t.applyLabel).map((t) => {
     const cb = el("input", { type: "checkbox", value: t.id, checked: d.teams.includes(t.id),
       onchange: () => { d.teams = S.teams.map((x) => x.id).filter((id) => (id === t.id ? cb.checked : d.teams.includes(id))); render(); save(); } });
     return el("label", {}, cb, t.name);
@@ -74,13 +111,17 @@ export function render() {
   if (document.activeElement !== $("#gsubj")) $("#gsubj").value = d.subject;
   if (document.activeElement !== $("#gbody")) $("#gbody").value = d.body;
 
-  const rs = recipients(d), withEmail = rs.filter((r) => r.p.email), noEmail = rs.filter((r) => !r.p.email);
+  const { list, skipped } = recipients(d), withEmail = list.filter((r) => r.p.email), noEmail = list.filter((r) => !r.p.email);
   $("#grcount").textContent = `${withEmail.length} ${withEmail.length === 1 ? "person gets" : "people get"} it (BCC)`;
-  $("#grlist").replaceChildren(...(rs.length ? rs.map(({ p, seats }) => el("div", { class: "r" },
+  $("#grlist").replaceChildren(...(list.length ? list.map(({ p, label }) => el("div", { class: "r" },
     el("span", {}, p.name, p.email ? null : el("span", { class: "muted" }, " · no email")),
-    el("span", {}, seats.map((m) => S.team[m.team].name + (m.role === "lead" ? " (lead)" : "")).join(", "))))
-    : [el("div", { class: "muted" }, "No one matches. Pick at least one team.")]));
-  $("#grmissing").textContent = noEmail.length ? `No email address for ${noEmail.map((r) => r.p.name).join(", ")}, so they won't get it.` : "";
+    el("span", {}, label)))
+    : [el("div", { class: "muted" }, skipped ? "Everyone here has already been told." : "No one matches. Pick at least one team.")]));
+  $("#grmissing").textContent = [
+    declining ? "Applicants without a seat right now. Seat everyone you want first: this tells the rest they weren't selected." : "",
+    skipped ? `${skipped} already told (or with a draft waiting) ${skipped === 1 ? "is" : "are"} left out.` : "",
+    noEmail.length ? `No email address for ${noEmail.map((r) => r.p.name).join(", ")}, so they won't get it.` : "",
+  ].filter(Boolean).join(" ");
   $("#gqueue").disabled = !withEmail.length;
   renderHistory(d);
 }
@@ -95,8 +136,8 @@ function renderHistory(d) {
       el("div", { class: "meta" }, `${AUDIENCE[g.audience]} · ${teamNames(g.teams)} · ${g.bcc.length} people · ${fmtDate(new Date(g.created))}`),
       el("div", { class: "meta" }, g.body.split("\n").filter(Boolean).slice(0, 2).join(" ").slice(0, 200)),
       el("div", { class: "row" },
-        g.status === "drafted" ? el("button", { class: "btn", onclick: () => { g.status = "sent"; g.updated = new Date().toISOString(); render(); save(); } }, "Mark sent") : null,
-        g.status === "queued" ? el("button", { class: "btn", onclick: () => { S.group.emails = S.group.emails.filter((x) => x !== g); render(); save(); } }, "Cancel") : null,
+        g.status === "drafted" ? el("button", { class: "btn", onclick: () => { g.status = "sent"; g.updated = new Date().toISOString(); changed(); } }, "Mark sent") : null,
+        g.status === "queued" ? el("button", { class: "btn", onclick: () => { S.group.emails = S.group.emails.filter((x) => x !== g); changed(); } }, "Cancel") : null,
         el("button", { class: "btn", onclick: () => {
           Object.assign(d, { audience: g.audience, teams: [...g.teams], subject: g.subject, body: g.body });
           $("#gsubj").value = d.subject; $("#gbody").value = d.body;

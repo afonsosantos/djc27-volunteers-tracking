@@ -109,21 +109,29 @@ function card({ p, thread, draft, saved }) {
   const current = () => ({ ...(draft || saved), subject: subj.value, body: body.value, seat: draft ? draft.seat : saved.seat });
   const btn = (label, onclick, primary) => el("button", { class: "btn" + (primary ? " primary" : ""), onclick }, label);
   const draftUrl = saved && safeUrl(saved.draftUrl);
-  return el("article", { class: "reply" }, head,
-    el("div", { class: "meta" }, "To: " + src.to.join(", ") + (src.cc && src.cc.length ? " · Cc: " + src.cc.join(", ") : "")),
-    stale ? el("div", { class: "note warn" }, "Their seat changed after this reply was saved. ", btn("Rewrite from new seat", () => setReply(p.id, { ...draft, status: "new" }))) : null,
+  const out = st === "sent" || st === "drafted"; // waiting for their answer (or for you to press send)
+  // The next step for this email, always visible.
+  const next = el("div", { class: "btns" },
+    st === "new" ? btn("Queue Gmail draft", () => setReply(p.id, { ...current(), status: "queued" }), true) : null,
+    draftUrl && st === "drafted" ? el("a", { href: draftUrl, target: "_blank", rel: "noopener", class: "btn primary" }, "Open draft") : null,
+    !["sent", "confirmed", "declined"].includes(st) ? btn("Mark sent", () => setReply(p.id, { ...current(), status: "sent" })) : null,
+    out ? btn("✓ Confirmed", () => setReply(p.id, { status: "confirmed" })) : null,
+    out ? btn("Declined", () => setReply(p.id, { status: "declined" })) : null,
+    st === "confirmed" || st === "declined" ? btn("Undo", () => setReply(p.id, { status: "sent" })) : null);
+  // The email itself: open while it still needs writing, folded once it's on its way.
+  const editor = el("details", { open: st === "new" || stale },
+    el("summary", {}, st === "new" ? "Email" : "Show email"),
     subj, body,
     el("div", { class: "btns" },
-      st === "new" ? btn("Queue Gmail draft", () => setReply(p.id, { ...current(), status: "queued" }), true) : btn("Save edits", () => setReply(p.id, { ...current(), status: st })),
+      st !== "new" ? btn("Save edits", () => setReply(p.id, { ...current(), status: st })) : null,
       btn("Copy", async (e) => {
         try { await navigator.clipboard.writeText(`Subject: ${subj.value}\n\n${body.value}`); e.target.textContent = "Copied"; }
         catch (err) { body.select(); e.target.textContent = "Press ⌘C"; }
       }),
-      !["sent", "confirmed", "declined"].includes(st) ? btn("Mark sent", () => setReply(p.id, { ...current(), status: "sent" })) : null,
-      st === "sent" || st === "drafted" ? btn("✓ Confirmed", () => setReply(p.id, { status: "confirmed" })) : null,
-      st === "sent" || st === "drafted" ? btn("Declined", () => setReply(p.id, { status: "declined" })) : null,
-      st === "confirmed" || st === "declined" ? btn("Undo", () => setReply(p.id, { status: "sent" })) : null,
-      saved && saved.confirmNote ? el("div", { class: "meta", style: "flex-basis:100%" }, "Their reply: " + saved.confirmNote) : null,
-      st !== "new" ? btn("Reset", () => { delete S.replies[p.id]; save(); }) : null,
-      draftUrl ? el("a", { href: draftUrl, target: "_blank", rel: "noopener", class: "btn" }, "Open draft") : null));
+      st !== "new" ? btn("Reset", () => { delete S.replies[p.id]; save(); }) : null));
+  return el("article", { class: "reply" }, head,
+    el("div", { class: "meta" }, "To: " + src.to.join(", ") + (src.cc && src.cc.length ? " · Cc: " + src.cc.join(", ") : "")),
+    stale ? el("div", { class: "note warn" }, "Their seat changed after this reply was saved. ", btn("Rewrite from new seat", () => setReply(p.id, { ...draft, status: "new" }))) : null,
+    saved && saved.confirmNote ? el("div", { class: "their" }, el("span", { class: "muted" }, "Their reply: "), saved.confirmNote) : null,
+    next, editor);
 }
