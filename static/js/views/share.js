@@ -16,12 +16,24 @@ export function init() {
     } catch (e) { status("#sh-state", e.message, true); }
   });
   $("#sh-copy").addEventListener("click", async () => {
+    // Browsers only allow writing images to the clipboard over HTTPS or on localhost. On the LAN
+    // server (plain HTTP) show the image in a new tab instead, where right-click > Copy image works.
+    // The tab is opened now, before rendering, so the popup blocker still sees the click.
+    const tab = navigator.clipboard && typeof ClipboardItem === "function" ? null : window.open("", "_blank");
     try {
       const canvas = await toCanvas();
       const blob = await new Promise((r) => canvas.toBlob(r, "image/png"));
+      if (tab) {
+        tab.location.href = URL.createObjectURL(blob);
+        status("#sh-state", "Opened in a new tab: right-click the image and choose Copy image");
+        return;
+      }
       await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
       status("#sh-state", "Copied. Paste it in WhatsApp");
-    } catch (e) { status("#sh-state", `Couldn't copy (${e.message}). Use Download PNG instead.`, true); }
+    } catch (e) {
+      tab?.close();
+      status("#sh-state", `Couldn't copy (${e.message}). Use Download PNG instead.`, true);
+    }
   });
 }
 

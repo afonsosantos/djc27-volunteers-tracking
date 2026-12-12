@@ -234,7 +234,8 @@ nav.tabs .badge { display: inline-block; min-width: 18px; padding: 0 5px; margin
 .lead-sug { background: var(--accent-soft); border-radius: 8px; padding: 8px 10px; display: flex; justify-content: space-between; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 13px; }
 
 /* share card: fixed light palette so the image looks the same whatever the screen theme */
-.share-wrap { overflow-x: auto; padding-bottom: 8px; }
+/* not "share-wrap": ad blockers hide elements with that class as social share widgets */
+.teamcard-wrap { overflow-x: auto; padding-bottom: 8px; }
 /* Fixed colours (not theme tokens) so the exported image looks the same in light and dark mode. Site palette. */
 .sharecard { width: 880px; background: #f2f2f2; color: #191919; font: 15px/1.4 var(--font-body); border-radius: 0; }
 .sharecard .sc-head { background: #191919; color: #ffffff; padding: 22px 28px 18px; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; border-bottom: 4px solid #b72b35; }
