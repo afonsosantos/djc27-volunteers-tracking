@@ -1,12 +1,12 @@
 /**
- * DjangoCon Europe 2027 volunteer sheet -> local dashboard sync.
+ * Volunteer sheet -> dashboard sync. One copy per event's sheet, each with its own key.
  *
- * Paste into the volunteer sheet (Extensions > Apps Script), then
+ * Paste into the event's volunteer sheet (Extensions > Apps Script), then
  * Deploy > New deployment > Web app, "Execute as: Me", "Who has access: Anyone".
- * Copy the web app URL into SHEETS_SYNC_URL in the dashboard's .env.
+ * Copy the web app URL into SHEETS_SYNC_URL in <event>/sync.env in the data folder.
  *
  * The URL alone returns nothing: every request must carry the secret key,
- * which only lives here and in the dashboard's .env. Read-only: it never
+ * which only lives here and in that sync.env. Read-only: it never
  * changes the sheet.
  */
 const SECRET = "__SHEETS_SYNC_KEY__";

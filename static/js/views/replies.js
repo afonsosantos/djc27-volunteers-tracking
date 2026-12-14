@@ -2,10 +2,9 @@
 // Gmail drafts by Claude ("create the queued Gmail drafts"); "check confirmations" marks who answered.
 
 import { $, $$, el, norm, pressOnly, safeUrl } from "../dom.js";
-import { S, seatsOf, notify } from "../state.js";
+import { S, seatsOf, notify, eventInfo, eventAndPlace } from "../state.js";
 import { saveStore } from "../api.js";
 
-const ORGANISERS = "2027@djangocon.eu";
 const HANDLED = ["queued", "drafted", "sent", "confirmed", "declined"];
 let mode = "open";
 
@@ -50,18 +49,19 @@ function compose(p, thread) {
   else next += "We'll be in touch soon with the next steps and how the team will coordinate.";
   const lines = [
     `Hi ${firstName(p, thread)},`,
-    `Thank you for applying to volunteer at DjangoCon Europe 2027 in Innsbruck. ` +
+    `Thank you for applying to volunteer at ${eventAndPlace()}. ` +
       (main.role === "lead" ? `We'd love for you to lead the ${team.name} team` : `We'd love to have you on the ${team.name} team`) +
       `, which looks after ${midSentence(team.blurb)}.`,
     next,
     thread && thread.replyExtra,
     "Could you reply to confirm you're still available and happy with this role?",
-    "Best,\n" + (S.event.signature || ""),
+    "Best,\n" + eventInfo().signature,
   ].filter(Boolean);
+  const { name, organisers } = eventInfo();
   return {
     id: p.id, name: p.name, to: [p.email],
-    cc: thread ? thread.replyCc || [] : [ORGANISERS],
-    subject: thread ? (/^re:/i.test(thread.subject) ? thread.subject : "Re: " + thread.subject) : `DjangoCon Europe 2027: welcome to the ${team.name} team`,
+    cc: thread ? thread.replyCc || [] : organisers ? [organisers] : [],
+    subject: thread ? (/^re:/i.test(thread.subject) ? thread.subject : "Re: " + thread.subject) : `${name}: welcome to the ${team.name} team`,
     body: lines.join("\n\n"),
     replyToMessageId: thread ? thread.messageId : null,
     seat: ms.map((m) => m.team + ":" + m.role).join(","),

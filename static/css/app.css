@@ -49,6 +49,11 @@
   color-scheme: dark;
 }
 .logo { height: 40px; width: auto; margin-bottom: 6px; }
+.brand .event-name { font: 900 20px/1.2 var(--font-body); letter-spacing: .02em; margin-bottom: 6px; }
+.eventpick[hidden] { display: none; }
+.eventpick { display: inline-flex; gap: 8px; align-items: center; margin-top: 8px; font-size: 13px; }
+.eventpick select { font: inherit; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: inherit; }
+.sharecard .sc-event { font: 900 22px/1.2 var(--font-body); color: #ffffff; margin-bottom: 10px; }
 .logo.for-light { display: var(--logo-light); }
 .logo.for-dark { display: var(--logo-dark); }
 * { box-sizing: border-box; }

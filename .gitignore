@@ -9,4 +9,5 @@ data/
 
 # secrets: the Apps Script sync key
 .env
-sheets-sync/Code.gs
+sheets-sync/*.gs
+!sheets-sync/Code.gs.template

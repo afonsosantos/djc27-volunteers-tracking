@@ -5,11 +5,12 @@ import { norm, parseDate } from "./dom.js";
 import { saveStore } from "./api.js";
 
 export const S = {
+  eventId: null,      // the event shown: its folder in the data directory
   cfg: {},            // data/teams.json
   teams: [],          // cfg.teams
   team: {},           // team id -> team
   emails: { threads: [] },
-  event: {},
+  event: {},          // event.json: name, place, website, organisers, signature, ... (see eventInfo)
   sheet: [],          // form responses, one object per row
   ovr: { add: [], remove: [], role: {} },
   replies: {},
@@ -37,6 +38,23 @@ export function setData(d) {
   build();
 }
 
+/** The event's details from event.json, with defaults for what it leaves out. */
+export function eventInfo() {
+  const e = S.event;
+  return {
+    name: e.name || "the conference",          // "DjangoCon Europe 2027", used in emails
+    place: e.place || "",                       // "Innsbruck"
+    website: e.website || "",                   // "2027.djangocon.eu", on the Share image
+    organisers: e.organisers || "",             // the organisers' address: CC on welcome emails, To on group emails
+    signature: e.signature || "",
+    logo: e.logo || null,                       // { light, dark }: image paths under static/, for light and dark backgrounds
+    nearby: e.nearby ? new RegExp(e.nearby, "i") : null, // Autopilot's "lives nearby" signal: places, as a regex
+    programTeam: e.programTeam || "programme",  // the team the sheet's Program Team tab fills
+  };
+}
+/** "DjangoCon Europe 2027 in Innsbruck", or just the name when there's no place. */
+export const eventAndPlace = () => { const e = eventInfo(); return e.place ? `${e.name} in ${e.place}` : e.name; };
+
 /* ---------- reading the form ---------- */
 function teamFromApplied(text) {
   const label = (text || "").split(":")[0].trim().toLowerCase();
@@ -50,7 +68,7 @@ const SELECTED_KEYS = [["program", "programme"], ["comm", "communications"], ["c
 function teamFromSelected(s, applied) {
   const v = s.toLowerCase();
   if (["yes", "y", "x", "selected", "true", "ok"].includes(v.replace(/\(.*\)/, "").trim())) return applied;
-  for (const [k, id] of SELECTED_KEYS) if (v.includes(k)) return id;
+  for (const [k, id] of SELECTED_KEYS) if (v.includes(k) && S.team[id]) return id;
   return applied;
 }
 
@@ -75,7 +93,7 @@ export function build() {
     if (applied && !p.applied.includes(applied)) p.applied.push(applied);
     const why = r["Why should you be chosen?"];
     if (why && !p.why.includes(why)) p.why.push(why);
-    const d = parseDate(r["Timestamp"]);
+    const d = parseDate(r["Timestamp"], S.event.dateOrder);
     if (d && (!p.ts || d > p.ts)) p.ts = d;
     if (r["Selected"]) {
       p.selected.push(r["Selected"]);
@@ -89,10 +107,11 @@ export function build() {
     addMember(getPerson(id, c.name).id, t.id, c.role || "member", "website");
   }
   // 3. Program Team tab
-  for (const e of S.cfg.programTeamTab || []) {
+  const programTeam = eventInfo().programTeam;
+  for (const e of S.team[programTeam] ? S.cfg.programTeamTab || [] : []) {
     const id = e.toLowerCase();
     getPerson(id, (S.cfg.knownNames || {})[id] || (people.get(id) || {}).name || id.split("@")[0]);
-    addMember(id, "programme", "member", "tab");
+    addMember(id, programTeam, "member", "tab");
   }
   // 4. changes made in the dashboard
   for (const a of S.ovr.add) if (people.has(a.id)) addMember(a.id, a.team, a.role || "member", "manual", true);

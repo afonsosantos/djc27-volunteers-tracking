@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DjangoCon Europe 2027 Seats</title>
+<title>Volunteer Seats</title>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <!-- Apply a forced theme before the first paint (the Theme button stores it; see js/theme.js). -->
 <script>try { const t = localStorage.getItem("djc27-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}</script>
@@ -20,9 +20,12 @@
 <div class="wrap">
   <header>
     <div>
-      <img class="logo for-light" src="assets/logo-light-bg.svg" alt="DjangoCon Europe 2027" width="160" height="40">
-      <img class="logo for-dark" src="assets/logo-dark-bg.svg" alt="DjangoCon Europe 2027" width="160" height="40">
+      <!-- filled from the event's event.json (logo, or its name when it has none) -->
+      <div id="brand" class="brand"></div>
       <h1>Volunteer seats</h1>
+      <label class="eventpick" id="eventpick" hidden>Event
+        <select id="event" autocomplete="off" data-bwignore="true" data-1p-ignore data-lpignore="true" data-form-type="other"></select>
+      </label>
       <div class="muted" id="sources"></div>
     </div>
     <div class="actions">
@@ -61,7 +64,7 @@
       </main>
       <aside>
         <section class="panel">
-          <div class="eyebrow">Inbox · from Miguel</div>
+          <div class="eyebrow">Inbox · email threads</div>
           <div id="mails"></div>
         </section>
         <section class="panel">
@@ -145,7 +148,7 @@
 
   <!-- Group email -->
   <section id="view-group" hidden>
-    <div class="note">Write one email to many people: general information for volunteers before the conference, or the <b>Not selected</b> answer for applicants who didn't get a seat. Press <b>Queue Gmail draft</b>, then ask Claude to “create the queued Gmail drafts”. The draft goes to 2027@djangocon.eu with everyone in BCC, so people don't see each other's addresses. Volunteers who declined are left out.</div>
+    <div class="note">Write one email to many people: general information for volunteers before the conference, or the <b>Not selected</b> answer for applicants who didn't get a seat. Press <b>Queue Gmail draft</b>, then ask Claude to “create the queued Gmail drafts”. The draft goes to the organisers' address (<span id="g-to"></span>) with everyone in BCC, so people don't see each other's addresses. Volunteers who declined are left out.</div>
     <div class="group-grid">
       <div class="reply">
         <div class="toolbar">

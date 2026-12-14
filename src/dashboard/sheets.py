@@ -1,5 +1,6 @@
-"""Pull the form responses and the Program Team tab from the private Google Sheet, through the
-Apps Script web app in sheets-sync/ (its URL and key are in .env)."""
+"""Pull an event's form responses, and optionally its Program Team tab, from its private Google Sheet,
+through the Apps Script web app in sheets-sync/. Each event has its own script, whose URL and key are in
+DATA_DIR/<event>/sync.env (never served to the page)."""
 
 import csv
 import io
@@ -20,7 +21,7 @@ class SyncError(Exception):
 
 def fetch_tab(url: str, key: str, sheet: str) -> str:
     query = urllib.parse.urlencode({"key": key, "sheet": sheet})
-    req = urllib.request.Request(f"{url}?{query}", headers={"User-Agent": "djc27-dashboard"})
+    req = urllib.request.Request(f"{url}?{query}", headers={"User-Agent": "volunteer-seats-dashboard"})
     try:
         with urllib.request.urlopen(req, timeout=30) as resp:
             text = resp.read().decode("utf-8")
@@ -28,7 +29,7 @@ def fetch_tab(url: str, key: str, sheet: str) -> str:
         raise SyncError(f"Couldn't reach the Apps Script ({exc}).") from exc
     if text.strip() == "forbidden":
         raise SyncError(
-            "The Apps Script refused the key. Make sure Code.gs and .env have the same "
+            "The Apps Script refused the key. Make sure Code.gs and sync.env have the same "
             "SHEETS_SYNC_KEY and that you deployed a new version."
         )
     if text.startswith("no such sheet"):
@@ -52,20 +53,23 @@ def program_tab_emails(text: str) -> list[str]:
     return emails
 
 
-def sync_from_sheets() -> dict:
-    env = load_env()
+def sync_from_sheets(event: str) -> dict:
+    env = load_env(storage.path(event, "sync.env"))
     url, key = env.get("SHEETS_SYNC_URL"), env.get("SHEETS_SYNC_KEY")
     if not url or not key:
         raise SyncError(
-            "Not set up yet: deploy sheets-sync/Code.gs and put its web app URL in SHEETS_SYNC_URL "
-            "in .env (see sheets-sync/README.md)."
+            f"Not set up yet for this event: deploy sheets-sync/Code.gs on its sheet and put the web app URL "
+            f"and key in SHEETS_SYNC_URL and SHEETS_SYNC_KEY in {event}/sync.env in the data folder "
+            "(see sheets-sync/README.md)."
         )
+    form_tab = env.get("FORM_TAB") or FORM_TAB
+    program_tab = env.get("PROGRAM_TAB", PROGRAM_TAB)  # set it empty for a sheet without that tab
 
-    form = fetch_tab(url, key, FORM_TAB)
+    form = fetch_tab(url, key, form_tab)
     if not storage.is_form_export(form):
-        raise SyncError("The form tab doesn't start with a Timestamp column; refusing to overwrite data/sheet.csv.")
+        raise SyncError(f"The tab '{form_tab}' doesn't start with the form's Timestamp column; refusing to overwrite sheet.csv.")
 
-    old_rows = storage.parse_sheet(storage.read_text("sheet.csv"))
+    old_rows = storage.parse_sheet(storage.read_text(event, "sheet.csv"))
     new_rows = storage.parse_sheet(form)
     old_sel, new_sel = _selected_by_email(old_rows), _selected_by_email(new_rows)
     changes = [
@@ -73,16 +77,18 @@ def sync_from_sheets() -> dict:
         for email, sel in new_sel.items()
         if email and old_sel.get(email, "") != sel
     ]
-    storage.write_text("sheet.csv", form)
+    storage.write_text(event, "sheet.csv", form)
 
-    try:
-        program = program_tab_emails(fetch_tab(url, key, PROGRAM_TAB))
-    except SyncError:
-        program = []
+    program = []
+    if program_tab:
+        try:
+            program = program_tab_emails(fetch_tab(url, key, program_tab))
+        except SyncError:
+            program = []
     if program:
-        teams = storage.read_json("teams.json")
+        teams = storage.read_json(event, "teams.json")
         teams["programTeamTab"] = program
-        storage.write_json("teams.json", teams)
+        storage.write_json(event, "teams.json", teams)
 
     return {
         "rows": len(new_rows),

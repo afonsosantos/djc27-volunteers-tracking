@@ -2,7 +2,7 @@
 // marked in the sheet's Selected column. Nothing changes until Apply is pressed.
 
 import { $, el } from "../dom.js";
-import { S, seatsOf, seatedIds, placeMany, notify } from "../state.js";
+import { S, seatsOf, seatedIds, placeMany, notify, eventInfo } from "../state.js";
 import { saveTarget } from "../api.js";
 
 // Signals read from the "Why should you be chosen?" answers. Their weights are learned below.
@@ -11,7 +11,8 @@ const SIGNALS = [
   { key: "organise", short: "Organiser", label: "Has organised or led events or teams", re: /organi[sz](?:ed|ing|er)|\blead(?:ing)?\b|led |coordinat|facilitat|front of house|manag(?:er|ing)/i },
   { key: "volunteer", short: "Volunteered before", label: "Has volunteered at events before", re: /volunteered|volunteering (?:at|for|experience)|active volunteer|experience volunteering/i },
   { key: "contrib", short: "Django/OSS contributor", label: "Contributes to Django or open source", re: /contribut|ticket #|fellow|triage|merger|release manager|open.source|maintain/i },
-  { key: "nearby", short: "Near Innsbruck", label: "Lives near Innsbruck", re: /innsbruck|austria|vienna|trento|munich|bavaria|tyrol|zurich|bolzano|verona/i },
+  { key: "nearby", get short() { return "Near " + (eventInfo().place || "the venue"); }, get label() { return "Lives near " + (eventInfo().place || "the venue"); },
+    test: (p) => { const re = eventInfo().nearby; return !!re && re.test(p.why.join(" ")); } }, // places from event.json "nearby"
   { key: "flexible", short: "Open to any role", label: "Says they're happy to help in any role", re: /any capacity|all categories|wherever|any (?:role|team)|number of options|different tasks/i },
   { key: "early", short: "Applied early", label: "Applied in the first two weeks", test: (p) => p.ts && firstTs && p.ts - firstTs < 14 * 864e5 },
 ];

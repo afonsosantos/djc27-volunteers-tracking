@@ -1,8 +1,8 @@
 // Entry point: loads the data, wires the header buttons and tabs, and re-renders every view on change.
 
 import { $, $$, el, status } from "./dom.js";
-import { loadData, importSheet, syncSheet } from "./api.js";
-import { S, setData, subscribe } from "./state.js";
+import { loadData, loadEvents, setEvent, importSheet, syncSheet } from "./api.js";
+import { S, setData, subscribe, eventInfo } from "./state.js";
 import * as seats from "./views/seats.js";
 import * as autopilot from "./views/autopilot.js";
 import * as share from "./views/share.js";
@@ -24,6 +24,34 @@ function showView() {
   }
 }
 
+/* ---------- events ---------- */
+// The event is in the address (?event=<id>), so a link or bookmark opens the right one. Without it, the
+// last event used in this browser, or else the first.
+const LAST_EVENT = "seats-event";
+function remember(id) { try { localStorage.setItem(LAST_EVENT, id); } catch (e) { /* private mode */ } }
+function chooseEvent(events) {
+  const ids = events.map((e) => e.id);
+  const fromUrl = new URLSearchParams(location.search).get("event");
+  let last = null;
+  try { last = localStorage.getItem(LAST_EVENT); } catch (e) { /* private mode */ }
+  return [fromUrl, last].find((id) => id && ids.includes(id)) || ids[0];
+}
+function switchEvent(id) {
+  const url = new URL(location.href);
+  url.searchParams.set("event", id);
+  remember(id);
+  location.assign(url); // a fresh page, so no view keeps state from the other event
+}
+
+function showBrand() {
+  const ev = eventInfo();
+  document.title = `${ev.name} · Volunteer seats`;
+  $("#brand").replaceChildren(...(ev.logo
+    ? [el("img", { class: "logo for-light", src: ev.logo.light || ev.logo.dark, alt: ev.name, width: "160", height: "40" }),
+      el("img", { class: "logo for-dark", src: ev.logo.dark || ev.logo.light, alt: ev.name, width: "160", height: "40" })]
+    : [el("div", { class: "event-name" }, ev.name)]));
+}
+
 /* ---------- loading ---------- */
 async function load() {
   $("#banner").replaceChildren();
@@ -33,7 +61,9 @@ async function load() {
     $("#banner").replaceChildren(el("div", { class: "banner" }, `Couldn't load the data. Run \`uv run dashboard\` in this folder and open http://localhost:8027. (${e.message})`));
     return;
   }
-  $("#sources").textContent = `${S.sheet.length} form responses · credits snapshot ${S.cfg.snapshot} · emails snapshot ${S.emails.snapshot}`;
+  showBrand();
+  $("#sources").textContent = [`${S.sheet.length} form responses`, S.cfg.snapshot && `credits snapshot ${S.cfg.snapshot}`,
+    S.emails.snapshot && `emails snapshot ${S.emails.snapshot}`].filter(Boolean).join(" · ");
   seats.setTeams();
   autopilot.loadTargets();
   renderAll();
@@ -77,5 +107,27 @@ window.addEventListener("hashchange", () => { showView(); window.scrollTo(0, 0);
 $("#reload").addEventListener("click", load);
 $("#sync").addEventListener("click", onSync);
 $("#csvfile").addEventListener("change", onImport);
+$("#event").addEventListener("change", (e) => switchEvent(e.target.value));
 showView();
-load();
+
+async function start() {
+  let events;
+  try {
+    events = await loadEvents();
+  } catch (e) {
+    $("#banner").replaceChildren(el("div", { class: "banner" }, `Couldn't load the events. (${e.message})`));
+    return;
+  }
+  if (!events.length) {
+    $("#banner").replaceChildren(el("div", { class: "banner" }, "No events yet. Each event is a folder in the data directory with at least a teams.json (see README)."));
+    return;
+  }
+  const id = chooseEvent(events);
+  S.eventId = id;
+  setEvent(id);
+  remember(id);
+  $("#event").replaceChildren(...events.map((e) => el("option", { value: e.id, selected: e.id === id }, e.name)));
+  $("#eventpick").hidden = events.length < 2;
+  await load();
+}
+start();

@@ -1,7 +1,7 @@
 // Share: a compact image of every team, to copy or download for WhatsApp.
 
 import { $, el, status } from "../dom.js";
-import { S, seatsOf, replyStatus, sortSeats } from "../state.js";
+import { S, seatsOf, replyStatus, sortSeats, eventInfo } from "../state.js";
 
 const BG = "#f2f2f2"; // same as .sharecard in app.css
 
@@ -10,7 +10,7 @@ export function init() {
   $("#sh-dl").addEventListener("click", async () => {
     try {
       const canvas = await toCanvas();
-      const a = el("a", { href: canvas.toDataURL("image/png"), download: `djc27-teams-${new Date().toISOString().slice(0, 10)}.png` });
+      const a = el("a", { href: canvas.toDataURL("image/png"), download: `${S.eventId}-teams-${new Date().toISOString().slice(0, 10)}.png` });
       document.body.append(a); a.click(); a.remove();
       status("#sh-state", "Downloaded");
     } catch (e) { status("#sh-state", e.message, true); }
@@ -59,13 +59,16 @@ export function render() {
   if (cells.length % 2) cells[cells.length - 1].style.gridColumn = "1 / -1";
   const total = new Set(teams.flatMap((t) => seatsOf(t.id).map((m) => m.id))).size;
   const today = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  const ev = eventInfo();
+  // the card's header is dark, so it takes the logo made for dark backgrounds; without one, the event's name
+  const brand = ev.logo && ev.logo.dark ? el("img", { src: ev.logo.dark, alt: ev.name, width: "176", height: "44" }) : el("div", { class: "sc-event" }, ev.name);
   $("#sharecard").replaceChildren(
     el("div", { class: "sc-head" },
-      el("div", {}, el("img", { src: "assets/logo-dark-bg.svg", alt: "DjangoCon Europe 2027", width: "176", height: "44" }),
-        el("h2", {}, "Volunteer teams"), el("div", { class: "sub" }, `Innsbruck · ${teams.length} teams · ${total} people`)),
+      el("div", {}, brand,
+        el("h2", {}, "Volunteer teams"), el("div", { class: "sub" }, [ev.place, `${teams.length} teams`, `${total} people`].filter(Boolean).join(" · "))),
       el("div", { class: "date" }, "Updated " + today)),
     el("div", { class: "sc-grid" }, cells),
-    el("div", { class: "sc-foot" }, el("span", {}, withConf ? "✓ confirmed by email" : ""), el("span", {}, "2027.djangocon.eu")));
+    el("div", { class: "sc-foot" }, el("span", {}, withConf ? "✓ confirmed by email" : ""), el("span", {}, ev.website)));
 }
 
 async function toCanvas() {

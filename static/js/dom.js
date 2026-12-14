@@ -24,10 +24,12 @@ export function el(tag, attrs = {}, ...kids) {
 /** Lowercase, accents and extra spaces removed: for matching names. */
 export const norm = (s) => (s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
 
-/** The form's timestamps are M/D/YYYY. */
-export function parseDate(s) {
+/** The form's timestamps: M/D/YYYY in an English sheet, D/M/YYYY ("dmy", event.json dateOrder) in a Portuguese one. */
+export function parseDate(s, order = "mdy") {
   const m = /^(\d+)\/(\d+)\/(\d+)/.exec(s || "");
-  return m ? new Date(+m[3], +m[1] - 1, +m[2]) : null;
+  if (!m) return null;
+  const [month, day] = order === "dmy" ? [m[2], m[1]] : [m[1], m[2]];
+  return new Date(+m[3], +month - 1, +day);
 }
 export const fmtDate = (d) => (d ? d.toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "");
 

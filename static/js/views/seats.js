@@ -3,7 +3,7 @@
 
 import { $, el, norm, fmtDate, safeUrl } from "../dom.js";
 import { avatar } from "../avatar.js";
-import { S, SOURCE_LABEL, seatsOf, seatedIds, replyStatus, unseatedApplicants, notSelectedNotices, sortSeats, byName, place, unseat, toggleLead } from "../state.js";
+import { S, SOURCE_LABEL, seatsOf, seatedIds, replyStatus, unseatedApplicants, notSelectedNotices, sortSeats, byName, place, unseat, toggleLead, eventInfo } from "../state.js";
 
 const DONE = ["sent", "confirmed", "declined"];
 
@@ -150,8 +150,8 @@ function computeFlags(openLeads) {
   // Programme members who applied through the form but are missing from the Program Team tab
   // (people invited directly, who never filled in the form, aren't expected on the tab)
   const tab = new Set((S.cfg.programTeamTab || []).map((e) => e.toLowerCase()));
-  const missing = seatsOf("programme").filter((m) => m.sources.has("website") && m.role !== "lead" && !tab.has(m.id) && S.people.get(m.id).rows);
-  if (missing.length) out.push({ level: "info", text: `On the website Programme list but not on the Program Team tab: ${missing.map((m) => S.people.get(m.id).name).join(", ")}.` });
+  const missing = seatsOf(eventInfo().programTeam).filter((m) => m.sources.has("website") && m.role !== "lead" && !tab.has(m.id) && S.people.get(m.id).rows);
+  if (missing.length) out.push({ level: "info", text: `On the website ${S.team[eventInfo().programTeam].name} list but not on the Program Team tab: ${missing.map((m) => S.people.get(m.id).name).join(", ")}.` });
   const dups = [...S.people.values()].filter((p) => p.rows > 1);
   if (dups.length) out.push({ level: "info", text: `Applied more than once: ${dups.map((p) => `${p.name} (${p.rows}×)`).join(", ")}.` });
   return out;

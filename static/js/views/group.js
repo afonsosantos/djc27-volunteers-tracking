@@ -1,12 +1,11 @@
 // Group email: one email to many people. Either information for seated volunteers (members, leads or
 // both), or the "not selected" answer for applicants without a seat. Queued emails are turned into a
-// single Gmail draft by Claude: To 2027@djangocon.eu, everyone in BCC. Stored in data/group.json.
+// single Gmail draft by Claude: To the event's organisers address, everyone in BCC. Stored in group.json.
 
 import { $, $$, el, norm, fmtDate, status, safeUrl } from "../dom.js";
-import { S, replyStatus, unseatedApplicants, notSelectedNotices, notify } from "../state.js";
+import { S, replyStatus, unseatedApplicants, notSelectedNotices, notify, eventInfo, eventAndPlace } from "../state.js";
 import { saveStore } from "../api.js";
 
-const TO = "2027@djangocon.eu";
 const AUDIENCE = { all: "Members and leads", members: "Members only", leads: "Leads only", unseated: "Not selected" };
 let saveTimer = null;
 
@@ -17,17 +16,17 @@ function save(debounced = false) {
 }
 
 /* ---------- starting texts ---------- */
-const signature = () => "Best,\n" + (S.event.signature || "");
+const signature = () => "Best,\n" + eventInfo().signature;
 const TEMPLATES = {
   info: () => ({
-    subject: "DjangoCon Europe 2027: information for volunteers",
+    subject: `${eventInfo().name}: information for volunteers`,
     body: "Hi everyone,\n\n\n\n" + signature(),
   }),
   notSelected: () => ({
-    subject: "DjangoCon Europe 2027: your volunteer application",
+    subject: `${eventInfo().name}: your volunteer application`,
     body: [
       "Hi,",
-      "Thank you for applying to volunteer at DjangoCon Europe 2027 in Innsbruck, and for the time you put into your application.",
+      `Thank you for applying to volunteer at ${eventAndPlace()}, and for the time you put into your application.`,
       "We received many more applications than we have places on the teams, and we're sorry to say that we can't offer you a role this time. It wasn't an easy choice, and it says nothing about what you could bring to the community.",
       "We'd still love to see you at the conference, and we hope you'll apply again for a future edition.",
       signature(),
@@ -82,8 +81,9 @@ export function init() {
     catch (e) { status("#gstate", "Couldn't copy", true); }
   });
   $("#gqueue").addEventListener("click", () => {
-    const d = draft(), { list } = recipients(d);
+    const d = draft(), { list } = recipients(d), TO = eventInfo().organisers;
     if (!d.subject.trim() || !d.body.trim()) { status("#gstate", "Write a subject and an email first", true); return; }
+    if (!TO) { status("#gstate", "Set \"organisers\" (the address the email goes to) in this event's event.json first", true); return; }
     const now = new Date().toISOString();
     S.group.emails.push({
       id: "g" + Date.now(), created: now, updated: now, status: "queued",
@@ -100,6 +100,7 @@ function changed() { notify(); save(); }
 
 export function render() {
   const d = draft(), declining = d.audience === "unseated";
+  $("#g-to").textContent = eventInfo().organisers || "not set in event.json";
   for (const b of $$("[data-gaud]")) b.setAttribute("aria-pressed", b.dataset.gaud === d.audience ? "true" : "false");
   $("#gteams-label").textContent = declining ? "Applied for" : "Teams";
   $("#gteams").replaceChildren(...S.teams.filter((t) => !declining || t.applyLabel).map((t) => {

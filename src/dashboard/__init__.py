@@ -1,1 +1,1 @@
-"""Local dashboard for seating DjangoCon Europe 2027 volunteers into teams."""
+"""Dashboard for seating conference volunteers into teams, one folder of data per event."""
