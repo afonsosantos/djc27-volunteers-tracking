@@ -176,7 +176,8 @@ function renderPool(pool = unseatedApplicants()) {
     return el("tr", {},
       el("td", {}, el("div", {}, el("strong", {}, p.name)), el("div", { class: "muted" }, p.email)),
       el("td", {}, p.applied.map((id) => el("span", { class: "tag" }, S.team[id] ? S.team[id].name : id)),
-        emailed.has(p.id) ? el("span", { class: "tag mail" }, "emailed") : null,
+        p.byEmail ? el("span", { class: "tag mail", title: "Applied by email, not through the form" }, "by email")
+          : emailed.has(p.id) ? el("span", { class: "tag mail" }, "emailed") : null,
         told.has(p.id) ? el("span", { class: "tag told" }, TOLD[told.get(p.id)]) : null,
         p.rows > 1 ? el("span", { class: "tag dup" }, p.rows + " applications") : null),
       el("td", { class: "date" }, fmtDate(p.ts)),

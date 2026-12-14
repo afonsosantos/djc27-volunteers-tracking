@@ -102,6 +102,19 @@ export function build() {
       if (team) addMember(email, team, /lead/i.test(r["Selected"]) ? "lead" : "member", "sheet");
     }
   }
+  // 1b. people who applied by email instead of the form (emails.json threads with "applicant": true)
+  for (const t of S.emails.threads) {
+    const email = (t.email || "").toLowerCase();
+    if (!t.applicant || !email) continue;
+    const p = getPerson(email, t.person);
+    if (p.rows) continue; // also filled in the form: the form wins
+    p.rows = 1; p.byEmail = true;
+    const team = t.suggest && S.team[t.suggest.team] ? t.suggest.team : null;
+    if (team && !p.applied.includes(team)) p.applied.push(team);
+    if (t.summary) p.why.push(t.summary);
+    const d = t.date ? new Date(t.date) : null;
+    if (d && !isNaN(d)) p.ts = d;
+  }
   // 2. website credits
   for (const t of S.teams) for (const c of t.credits) {
     const id = c.email ? c.email.toLowerCase() : byName.get(norm(c.name)) || "name:" + norm(c.name);

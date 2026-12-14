@@ -84,7 +84,7 @@ Everything lives in the data directory (`DATA_DIR`), one folder per event, as JS
 | `overrides.json` | Seat changes made in the dashboard | The dashboard |
 | `replies.json` | Emails written, queued, sent and confirmed | The dashboard and Claude |
 | `group.json` | Group emails: the one being written, and those queued, drafted and sent | The dashboard and Claude |
-| `emails.json` | Organiser email threads to answer | Claude |
+| `emails.json` | Organiser email threads to answer. A thread with `"applicant": true` is someone who applied by email instead of the form: they wait for a seat like a form applicant, for the team in `suggest.team` | Claude |
 | `sync.env` | The sheet sync's URL and key (never sent to the page) | Edited by hand |
 
 The page has no login. Keep the server on a private network.
