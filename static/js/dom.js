@@ -24,10 +24,12 @@ export function el(tag, attrs = {}, ...kids) {
 /** Lowercase, accents and extra spaces removed: for matching names. */
 export const norm = (s) => (s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
 
-/** The form's timestamps: M/D/YYYY in an English sheet, D/M/YYYY ("dmy", event.json dateOrder) in a Portuguese one. */
+/** The form's timestamps: M/D/YYYY in an English sheet, D/M/YYYY ("dmy", event.json dateOrder) in some
+ *  others. YYYY/MM/DD (a Portuguese sheet) is recognised by its four-digit first part, whatever the order. */
 export function parseDate(s, order = "mdy") {
   const m = /^(\d+)\/(\d+)\/(\d+)/.exec(s || "");
   if (!m) return null;
+  if (m[1].length === 4) return new Date(+m[1], +m[2] - 1, +m[3]);
   const [month, day] = order === "dmy" ? [m[2], m[1]] : [m[1], m[2]];
   return new Date(+m[3], +month - 1, +day);
 }

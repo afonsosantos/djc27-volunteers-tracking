@@ -3,7 +3,6 @@
 import { $, el, status } from "../dom.js";
 import { S, seatsOf, replyStatus, sortSeats, eventInfo } from "../state.js";
 
-const BG = "#f2f2f2"; // same as .sharecard in app.css
 
 export function init() {
   for (const s of ["#sh-core", "#sh-conf", "#sh-email"]) $(s).addEventListener("change", render);
@@ -74,5 +73,6 @@ export function render() {
 async function toCanvas() {
   if (typeof html2canvas !== "function") throw new Error("Image library didn't load (are you offline?)");
   await document.fonts.ready;
-  return html2canvas($("#sharecard"), { scale: 2, backgroundColor: BG, logging: false }); // eslint-disable-line no-undef
+  const backgroundColor = getComputedStyle($("#sharecard")).backgroundColor; // the event's --sc-paper
+  return html2canvas($("#sharecard"), { scale: 2, backgroundColor, logging: false }); // eslint-disable-line no-undef
 }

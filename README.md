@@ -26,6 +26,7 @@ To add an event, create its folder with a `teams.json` and an `event.json`, then
   "organisers": "2027@djangocon.eu",
   "signature": "Afonso Santos\nDjangoCon Europe 2027 volunteer team",
   "logo": { "light": "assets/logo-light-bg.svg", "dark": "assets/logo-dark-bg.svg" },
+  "stylesheet": "css/events/pycon-portugal-2027.css",
   "nearby": "innsbruck|austria|vienna|munich",
   "dateOrder": "mdy",
   "programTeam": "programme"
@@ -34,6 +35,7 @@ To add an event, create its folder with a `teams.json` and an `event.json`, then
 
 - `organisers`: CC on welcome emails, and To on group emails.
 - `logo`: images under `static/`, for light and dark backgrounds. Without one, the page shows the event's name.
+- `stylesheet`: a CSS file under `static/` loaded after `app.css`, with the event's colours and fonts (see `static/css/events/`). Without one, the page uses the DjangoCon Europe palette.
 - `nearby`: places, as a regular expression, for Autopilot's "lives nearby" signal.
 - `dateOrder`: `mdy` for a sheet in English (the default), `dmy` for one in Portuguese.
 - `programTeam`: the team that the sheet's Program Team tab fills.

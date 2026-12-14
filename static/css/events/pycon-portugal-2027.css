@@ -1,0 +1,47 @@
+/* PyCon Portugal 2027: colours and fonts of 2027.pycon.pt (pyconpt/2027, static/sass/_base.scss and _fonts.scss).
+   Loaded after app.css when the event's event.json names it in "stylesheet", so it only changes tokens.
+   Site palette: $bg #2a182e, $magenta #cf1684, $cyan #20def4, $green #21fd99, $amber #fbb249, $purple #ab6bfd, $salmon #ff8c64. */
+@font-face { font-family: "Boldonse"; font-weight: 400; font-display: swap; src: url("../../assets/events/pycon-portugal-2027/fonts/boldonse-latin-ext-400.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Boldonse"; font-weight: 400; font-display: swap; src: url("../../assets/events/pycon-portugal-2027/fonts/boldonse-latin-400.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Cabin"; font-weight: 400; font-display: swap; src: url("../../assets/events/pycon-portugal-2027/fonts/cabin-latin-ext-400.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Cabin"; font-weight: 400; font-display: swap; src: url("../../assets/events/pycon-portugal-2027/fonts/cabin-latin-400.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Cabin"; font-weight: 600; font-display: swap; src: url("../../assets/events/pycon-portugal-2027/fonts/cabin-latin-ext-600.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Cabin"; font-weight: 600; font-display: swap; src: url("../../assets/events/pycon-portugal-2027/fonts/cabin-latin-600.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Cabin"; font-weight: 700 900; font-display: swap; src: url("../../assets/events/pycon-portugal-2027/fonts/cabin-latin-ext-700.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Cabin"; font-weight: 700 900; font-display: swap; src: url("../../assets/events/pycon-portugal-2027/fonts/cabin-latin-700.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+/* Light: the site's colours on a pale lilac paper. Magenta (#cf1684) is dark enough for text on it. */
+:root {
+  --bg: #f3edf4; --surface: #fbf8fb; --surface-2: #ede3ee; --line: #dccfe0;
+  --fg: #2a182e; --muted: #5d4a62; --accent: #cf1684; --accent-soft: #f8d7ea;
+  --warn: #8a5a00; --warn-soft: #fde9c8; --crit: #b3361c; --crit-soft: #fbdccf;
+  --ok: #157a4d; --info: #136f80; --info-soft: #d4f3f8; --manual: #7a3fd0;
+  --accent-fill: #cf1684; --accent-fill-hover: #a5106a; --on-accent: #ffffff;
+  --font-hero: "Boldonse", "Impact", system-ui, sans-serif;
+  --font-display: "Boldonse", "Impact", system-ui, sans-serif;
+  --font-body: "Cabin", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+/* Dark: the site itself, purple paper with the bright accents. The two blocks below must stay identical. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #2a182e; --surface: #34203a; --surface-2: #402946; --line: #5a4060;
+    --fg: #ffffff; --muted: #cdbfd0; --accent: #ff5fb4; --accent-soft: #4a1d3e;
+    --warn: #fbb249; --warn-soft: #4a3418; --crit: #ff8c64; --crit-soft: #4d2620;
+    --ok: #21fd99; --info: #20def4; --info-soft: #173a44; --manual: #ab6bfd;
+    --accent-fill: #cf1684; --accent-fill-hover: #e0359a;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #2a182e; --surface: #34203a; --surface-2: #402946; --line: #5a4060;
+  --fg: #ffffff; --muted: #cdbfd0; --accent: #ff5fb4; --accent-soft: #4a1d3e;
+  --warn: #fbb249; --warn-soft: #4a3418; --crit: #ff8c64; --crit-soft: #4d2620;
+  --ok: #21fd99; --info: #20def4; --info-soft: #173a44; --manual: #ab6bfd;
+  --accent-fill: #cf1684; --accent-fill-hover: #e0359a;
+}
+/* Boldonse is about 1.2x wider and much taller than Anton: smaller headings keep the same footprint. */
+h1 { font-size: 26px; line-height: 1.5; }
+h2 { font-size: 14px; line-height: 1.6; }
+.logo { height: 56px; }
+.sharecard { --sc-paper: #f7f2f7; --sc-head: #2a182e; --sc-accent: #cf1684; }
+.sharecard .sc-head h2 { font-size: 24px; line-height: 1.6; }
+.sharecard .sc-head img { height: 64px; }

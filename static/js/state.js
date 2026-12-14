@@ -48,6 +48,7 @@ export function eventInfo() {
     organisers: e.organisers || "",             // the organisers' address: CC on welcome emails, To on group emails
     signature: e.signature || "",
     logo: e.logo || null,                       // { light, dark }: image paths under static/, for light and dark backgrounds
+    stylesheet: e.stylesheet || null,           // a CSS file under static/ loaded after app.css: the event's colours and fonts
     nearby: e.nearby ? new RegExp(e.nearby, "i") : null, // Autopilot's "lives nearby" signal: places, as a regex
     programTeam: e.programTeam || "programme",  // the team the sheet's Program Team tab fills
   };

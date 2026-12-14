@@ -46,6 +46,9 @@ function switchEvent(id) {
 function showBrand() {
   const ev = eventInfo();
   document.title = `${ev.name} · Volunteer seats`;
+  const css = $("#event-css");
+  if (ev.stylesheet && css.getAttribute("href") !== ev.stylesheet) css.setAttribute("href", ev.stylesheet);
+  else if (!ev.stylesheet) css.removeAttribute("href");
   $("#brand").replaceChildren(...(ev.logo
     ? [el("img", { class: "logo for-light", src: ev.logo.light || ev.logo.dark, alt: ev.name, width: "160", height: "40" }),
       el("img", { class: "logo for-dark", src: ev.logo.dark || ev.logo.light, alt: ev.name, width: "160", height: "40" })]
