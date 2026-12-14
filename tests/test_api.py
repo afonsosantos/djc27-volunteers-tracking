@@ -14,6 +14,14 @@ def test_page_is_served(client):
     assert r.headers["cache-control"] == "no-store"
 
 
+def test_every_tab_has_its_view_and_module(client):
+    page = client.get("/").text
+    for view in ("seats", "autopilot", "share", "checkin", "replies", "group"):
+        assert f'data-view="{view}"' in page
+        assert f'id="view-{view}"' in page
+        assert client.get(f"/js/views/{view}.js").status_code == 200
+
+
 def test_api_docs_are_off(client):
     for path in ("/api/docs", "/docs", "/redoc", "/openapi.json"):
         assert client.get(path).status_code == 404

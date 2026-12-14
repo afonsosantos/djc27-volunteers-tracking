@@ -44,6 +44,7 @@
     <a href="#seats" data-view="seats">Seats</a>
     <a href="#autopilot" data-view="autopilot">Autopilot <span class="badge" id="badge-autopilot" hidden></span></a>
     <a href="#share" data-view="share">Share</a>
+    <a href="#checkin" data-view="checkin">Check-in</a>
     <a href="#replies" data-view="replies">Replies <span class="badge" id="badge-replies" hidden></span></a>
     <a href="#group" data-view="group">Group email</a>
   </nav>
@@ -133,6 +134,18 @@
       <button class="btn primary" id="sh-dl">Download PNG</button>
     </div>
     <div class="teamcard-wrap"><div id="sharecard" class="sharecard"></div></div>
+  </section>
+
+  <!-- Check-in: only the sheets are printed (see @media print in css/app.css) -->
+  <section id="view-checkin" hidden>
+    <div class="note" id="ci-note"></div>
+    <div class="toolbar">
+      <label><input type="checkbox" id="ci-core" autocomplete="off" data-bwignore="true" data-1p-ignore data-lpignore="true" data-form-type="other"> Include Core</label>
+      <label><input type="checkbox" id="ci-email" autocomplete="off" data-bwignore="true" data-1p-ignore data-lpignore="true" data-form-type="other"> Show emails</label>
+      <label><input type="checkbox" id="ci-pages" checked autocomplete="off" data-bwignore="true" data-1p-ignore data-lpignore="true" data-form-type="other"> One team per page</label>
+      <button class="btn primary" id="ci-print" style="margin-left:auto">Print</button>
+    </div>
+    <div id="checkin" class="checkin"></div>
   </section>
 
   <!-- Replies -->

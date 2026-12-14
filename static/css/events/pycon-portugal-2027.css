@@ -45,3 +45,4 @@ h2 { font-size: 14px; line-height: 1.6; }
 .sharecard { --sc-paper: #f7f2f7; --sc-head: #2a182e; --sc-accent: #cf1684; }
 .sharecard .sc-head h2 { font-size: 24px; line-height: 1.6; }
 .sharecard .sc-head img { height: 64px; }
+.ci-sheet h2 { font-size: 17px; line-height: 1.6; }

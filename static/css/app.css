@@ -265,6 +265,46 @@ nav.tabs .badge { display: inline-block; min-width: 18px; padding: 0 5px; margin
 .sharecard .sc-members .dim { color: #666666; font-size: 12px; }
 .sharecard .sc-foot { padding: 10px 28px; font-size: 12px; color: #666666; display: flex; justify-content: space-between; }
 
+/* check-in sheets: fixed paper colours (not theme tokens), so the screen shows what the printer will */
+.checkin { display: flex; flex-direction: column; gap: 16px; align-items: center; }
+.ci-sheet { width: 100%; max-width: 820px; background: #ffffff; color: #111111; border: 1px solid var(--line); padding: 28px 32px; }
+/* the sheet's heading sits in the table head, so it is printed again on every page of a long team */
+.ci-sheet th.ci-top { padding: 0 0 12px; border-bottom: 0; font-size: 14px; font-weight: 400; letter-spacing: 0; text-transform: none; }
+.ci-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; }
+.ci-event { font-size: 12px; color: #444444; letter-spacing: .04em; text-transform: uppercase; font-weight: 700; margin-bottom: 4px; }
+.ci-sheet h2 { font-size: 22px; color: #111111; }
+.ci-count { font-size: 12px; color: #444444; font-variant-numeric: tabular-nums; }
+/* "Day ____  Checked in by ____", filled in by hand */
+.ci-fill { display: flex; align-items: flex-end; gap: 8px; font-size: 12px; color: #444444; }
+.ci-blank { display: inline-block; width: 110px; border-bottom: 1px solid #111111; height: 18px; margin-right: 8px; }
+.ci-blank:last-child { margin-right: 0; }
+.ci-sheet table { min-width: 0; }
+.ci-sheet th { background: none; color: #444444; border-bottom: 1.5px solid #111111; padding: 6px 8px; }
+/* tall rows: there is room to write in the Time and Notes cells */
+.ci-sheet td, .ci-sheet tr:last-child td { border-bottom: 1px solid #999999; padding: 10px 8px; vertical-align: middle; height: 38px; }
+.ci-tick { width: 34px; }
+.ci-box { display: block; width: 18px; height: 18px; border: 1.5px solid #111111; border-radius: 3px; }
+.ci-name.lead { font-weight: 900; }
+.ci-role { width: 84px; }
+td.ci-role { color: #444444; font-size: 13px; }
+.ci-email { color: #444444; font-size: 12px; overflow-wrap: anywhere; }
+.ci-time { width: 84px; }
+.ci-notes { width: 30%; }
+.ci-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Printing: only the page's content, on white paper whatever the theme. Made for the Check-in sheets. */
+@media print {
+  @page { margin: 14mm; }
+  body { background: #ffffff; }
+  .wrap { max-width: none; padding: 0; }
+  .wrap > header, nav.tabs, #banner, .toolbar, .note { display: none; }
+  .checkin { display: block; }
+  .ci-sheet { max-width: none; border: 0; padding: 0; margin: 0 0 12mm; }
+  .checkin.paged .ci-sheet + .ci-sheet { break-before: page; }
+  .ci-sheet thead { display: table-header-group; }
+  .ci-sheet tr { break-inside: avoid; }
+}
+
 /* replies */
 .replies { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr)); gap: 14px; align-items: start; }
 .reply { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }

@@ -6,11 +6,12 @@ import { S, setData, subscribe, eventInfo } from "./state.js";
 import * as seats from "./views/seats.js";
 import * as autopilot from "./views/autopilot.js";
 import * as share from "./views/share.js";
+import * as checkin from "./views/checkin.js";
 import * as replies from "./views/replies.js";
 import * as group from "./views/group.js";
 import * as theme from "./theme.js";
 
-const VIEWS = { seats, autopilot, share, replies, group };
+const VIEWS = { seats, autopilot, share, checkin, replies, group };
 
 function renderAll() { for (const v of Object.values(VIEWS)) v.render(); }
 
